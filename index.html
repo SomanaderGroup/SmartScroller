@@ -136,6 +136,10 @@ main { flex: 1; min-height: 0; position: relative; }
 .nav-arrows svg { width: 16px; height: 16px; }
 @media (max-width: 760px) { .nav-arrows { display: none; } .brand .ten { display: none; } nav.tabs button { padding: 6px 9px; } }
 @media (max-width: 400px) { nav.tabs button { padding: 6px 7px; font-size: .8rem; } }
+.taste { display: inline-flex; gap: 6px; margin-left: auto; }
+.taste .btn[aria-pressed="true"] { background: hsl(var(--hue) 60% var(--chip-bg-l)); border-color: hsl(var(--hue) 62% var(--chip-l)); color: var(--ink); }
+.likes { display: flex; flex-wrap: wrap; gap: 6px; }
+.likes span { font-size: .8rem; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; background: var(--surface); }
 .makeform { display: flex; flex-direction: column; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
 .makeform textarea { font: inherit; font-size: 1rem; padding: 11px 13px; border-radius: 11px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); resize: vertical; min-height: 64px; }
 .makeform .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
@@ -240,7 +244,7 @@ main { flex: 1; min-height: 0; position: relative; }
   "use strict";
   const MORE_URL = "https://claude.ai/artifact/CnHRKiHqRSBUT7MXVTp8JH#more";
   const MORE_SERVER = "Claude Code Remote";
-  const MORE_TRIGGER = "trig_01HrVCgC2me1PG6kh2fFpD49";
+  const MORE_TRIGGER = "trig_0122MLU8VQwmo61UzCtYgqL1";
   const CREATE_URL = "https://claude.ai/artifact/CnHRKiHqRSBUT7MXVTp8JH#create";
   const CREATE_TRIGGER = "trig_01SK1buasy5jQhtSLRxSbVWD";
   const DEFAULT_POOL = ["Productivity","Habits","Happiness","Sleep & Health","Leadership","Philosophy","Communication","Relationships","Fear & Resilience","Creativity","Psychology","Money & Investing","Learning","Stoicism","Focus & Attention","Decision-making","Entrepreneurship","Nutrition","Fitness","Mindfulness","Science","History","Career","Writing"];
@@ -249,7 +253,9 @@ main { flex: 1; min-height: 0; position: relative; }
     bookmark: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 2h8v12l-4-3-4 3z"/></svg>',
     bookmarkOn: '<svg viewBox="0 0 16 16" fill="currentColor" stroke="currentColor" stroke-width="1.8"><path d="M4 2h8v12l-4-3-4 3z"/></svg>',
     play: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9-5.5z"/></svg>',
-    check: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6.5l2.5 2.5L10 3.5"/></svg>'
+    check: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6.5l2.5 2.5L10 3.5"/></svg>',
+    up: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 3v10M3.5 7.5L8 3l4.5 4.5"/></svg>',
+    down: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 13V3M3.5 8.5L8 13l4.5-4.5"/></svg>'
   };
 
   // ---------- helpers ----------
@@ -287,8 +293,33 @@ main { flex: 1; min-height: 0; position: relative; }
     moreState: null,      // {state:"running"|"error", text}
     made: [],             // your creations: {id, input, status, requestedAt, doneAt?, error?, topic?}
     requestCreate: null,  // function(input) that asks for cards from a link or topic, when this view can
-    seen: new Set(store("tenfold.seen") || [])
+    seen: new Set(store("tenfold.seen") || []),
+    taste: store("tenfold.taste") || {},   // {coverId: {v: 1|-1, topic, channel, at}}
+    saveTaste: null       // function that syncs taste to the page database, when this view can
   };
+
+  // ---------- taste: what you like ----------
+  function tasteScores(votes) {
+    const topics = {}, channels = {};
+    Object.values(votes || {}).forEach(x => { if (!x || !x.v) return;
+      if (x.topic) topics[x.topic] = (topics[x.topic] || 0) + x.v;
+      if (x.channel) channels[x.channel] = (channels[x.channel] || 0) + x.v; });
+    return { topics, channels };
+  }
+  function vote(day, t, v) {
+    const id = coverId(day, t), cur = S.taste[id];
+    if (cur && cur.v === v) delete S.taste[id];
+    else S.taste[id] = { v, topic: t.topic, channel: (t.video && t.video.channel) || (t.source && t.source.site) || "", at: new Date().toISOString() };
+    store("tenfold.taste", S.taste);
+    if (S.saveTaste) S.saveTaste();
+    paintTaste();
+    toast(!S.taste[id] ? "Cleared" : v > 0 ? "Noted. You'll see more like " + t.topic : "Noted. You'll see less of " + t.topic);
+  }
+  function paintTaste() {
+    document.querySelectorAll("[data-vote]").forEach(b => {
+      const x = S.taste[b.dataset.cover]; b.setAttribute("aria-pressed", x && x.v === +b.dataset.vote ? "true" : "false");
+    });
+  }
 
   function madeDay(m) { return m && m.status === "done" && m.topic && Array.isArray(m.topic.cards) ? { date: "my-" + m.id, made: true, title: m.topic.topic, topics: [m.topic] } : null; }
   function madeDays() { return S.made.map(madeDay).filter(Boolean); }
@@ -347,7 +378,10 @@ main { flex: 1; min-height: 0; position: relative; }
           v.book && v.book.title ? h("div", { class: "who" }, "Summary of " + v.book.title + (v.book.author ? " by " + v.book.author : "")) : null,
           url ? h("a", { class: "watch", href: url, target: "_blank", rel: "noopener" }, h("span", { html: ICON.play }), isVideo ? "Watch on YouTube" : "Open the source") : null,
           h("div", { class: "hint" }, cards.length + " idea cards · swipe up")),
-        h("div", { class: "actions" }, h("span", { class: "count" }, "1 / " + total)));
+        h("div", { class: "actions" }, h("span", { class: "count" }, "1 / " + total),
+          day.made ? null : h("span", { class: "taste" },
+            h("button", { class: "btn", "data-vote": "1", "data-cover": cid, "aria-label": "More like this", onclick: () => vote(day, t, 1) }, h("span", { html: ICON.up }), "More"),
+            h("button", { class: "btn", "data-vote": "-1", "data-cover": cid, "aria-label": "Less like this", onclick: () => vote(day, t, -1) }, h("span", { html: ICON.down }), "Less"))));
       pushSlide(cover, { topicIndex: ti, id: cid });
 
       cards.forEach((c, ci) => {
@@ -371,7 +405,7 @@ main { flex: 1; min-height: 0; position: relative; }
       });
     });
     pushSlide(endCard(day), { topicIndex: topics.length - 1, id: null, end: true });
-    paintStashButtons(); paintRail(); observe();
+    paintStashButtons(); paintTaste(); paintRail(); observe();
     if (applyJump()) return;
     const resume = store("tenfold.pos." + day.date);
     if (resume && resume > 0 && resume < slides.length) requestAnimationFrame(() => slides[resume].el.scrollIntoView({ behavior: "instant", block: "start" }));
@@ -596,6 +630,13 @@ main { flex: 1; min-height: 0; position: relative; }
           MODES.map(([m, label]) => h("button", { "aria-pressed": modeOf(t) === m ? "true" : "false", disabled: !S.canEdit, onclick: () => setMode(t, m) }, label)))));
     });
     root.append(grid);
+    const sc = tasteScores(S.taste);
+    const fmt = (o) => Object.entries(o).filter(([, n]) => n).sort((a, b) => b[1] - a[1]).map(([k, n]) => h("span", null, (n > 0 ? "\u2191 " : "\u2193 ") + k + (Math.abs(n) > 1 ? " \u00d7" + Math.abs(n) : "")));
+    const tl = fmt(sc.topics), cl = fmt(sc.channels);
+    root.append(h("h3", { style: "margin:22px 0 6px" }, "What you like"),
+      h("p", { class: "legend" }, "Tap More or Less on any video card. Each morning's picks lean towards topics and channels you like and away from ones you don't. Topics set to Always or Off above still win."),
+      tl.length || cl.length ? h("div", { class: "likes" }, ...tl, ...cl) : h("p", { class: "legend" }, "No likes yet."));
+    if (S.tasteSyncLink) root.append(S.tasteSyncLink());
     if (S.canEdit) {
       const inp = h("input", { id: "newtopic", placeholder: "Add a topic, e.g. Parenting", maxlength: "32", "aria-label": "New topic" });
       root.append(h("form", { class: "newstash", onsubmit: (e) => { e.preventDefault(); const v = inp.value.trim(); if (!v || prefsPool().some(x => x.toLowerCase() === v.toLowerCase())) return; savePrefs({ pool: [...prefsPool(), v], modes: { ...(S.prefs && S.prefs.modes || {}), [v]: "rotate" } }); inp.value = ""; } },
@@ -839,6 +880,14 @@ main { flex: 1; min-height: 0; position: relative; }
     loading = false;
     const sp = document.getElementById("splash"); if (sp) { sp.classList.add("gone"); setTimeout(() => sp.remove(), 400); }
   }
+  S.tasteSyncLink = () => {
+    const n = Object.keys(S.taste).length;
+    if (!n) return null;
+    const enc = btoa(unescape(encodeURIComponent(JSON.stringify(S.taste)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    return h("p", { class: "legend" }, "Likes you tap here stay on this phone until you send them. ",
+      h("a", { href: ARTIFACT_URL + "#taste=" + enc, target: "_blank", rel: "noopener" }, "Send my " + n + " like" + (n > 1 ? "s" : "") + " to claude.ai"),
+      " so tomorrow's picks use them.");
+  };
   load();
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") load(); });
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});

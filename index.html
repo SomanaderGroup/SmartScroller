@@ -135,6 +135,16 @@ main { flex: 1; min-height: 0; position: relative; }
 .nav-arrows button { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; box-shadow: var(--shadow); }
 .nav-arrows svg { width: 16px; height: 16px; }
 @media (max-width: 760px) { .nav-arrows { display: none; } .brand .ten { display: none; } nav.tabs button { padding: 6px 9px; } }
+@media (max-width: 400px) { nav.tabs button { padding: 6px 7px; font-size: .8rem; } }
+.makeform { display: flex; flex-direction: column; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+.makeform textarea { font: inherit; font-size: 1rem; padding: 11px 13px; border-radius: 11px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); resize: vertical; min-height: 64px; }
+.makeform .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.made { display: flex; flex-direction: column; gap: 4px; text-align: left; width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 13px 15px; min-width: 0; }
+.made .t { font-weight: 600; overflow-wrap: anywhere; }
+.made .s { font-family: var(--f-mono); font-size: .72rem; color: var(--muted); }
+.made .in { font-size: .85rem; color: var(--muted); overflow-wrap: anywhere; }
+.made[data-state="queued"] .s, .made[data-state="working"] .s { color: hsl(35 80% 45%); }
+.made[data-state="failed"] .s { color: hsl(0 65% 50%); }
 @media (max-width: 520px) { .lucky span { display: none; } .lucky { padding: 6px 8px; } header.top { gap: 8px; } }
 
 .end h2 { font-size: 1.8rem; }
@@ -204,6 +214,7 @@ main { flex: 1; min-height: 0; position: relative; }
     <nav class="tabs" aria-label="Sections">
       <button id="tab-today" aria-pressed="true">Today</button>
       <button id="tab-stashes" aria-pressed="false">Stashes</button>
+      <button id="tab-create" aria-pressed="false">Create</button>
       <button id="tab-topics" aria-pressed="false">Topics</button>
     </nav>
   </header>
@@ -218,6 +229,7 @@ main { flex: 1; min-height: 0; position: relative; }
       </div>
     </section>
     <section class="view page gutter" id="view-stashes" hidden><div class="page-inner" id="stashes"></div></section>
+    <section class="view page gutter" id="view-create" hidden><div class="page-inner" id="create"></div></section>
     <section class="view page gutter" id="view-search" hidden><div class="page-inner" id="search"></div></section>
     <section class="view page gutter" id="view-topics" hidden><div class="page-inner" id="topics"></div></section>
   </main>
@@ -229,6 +241,8 @@ main { flex: 1; min-height: 0; position: relative; }
   const MORE_URL = "https://claude.ai/artifact/CnHRKiHqRSBUT7MXVTp8JH#more";
   const MORE_SERVER = "Claude Code Remote";
   const MORE_TRIGGER = "trig_01HrVCgC2me1PG6kh2fFpD49";
+  const CREATE_URL = "https://claude.ai/artifact/CnHRKiHqRSBUT7MXVTp8JH#create";
+  const CREATE_TRIGGER = "trig_01SK1buasy5jQhtSLRxSbVWD";
   const DEFAULT_POOL = ["Productivity","Habits","Happiness","Sleep & Health","Leadership","Philosophy","Communication","Relationships","Fear & Resilience","Creativity","Psychology","Money & Investing","Learning","Stoicism","Focus & Attention","Decision-making","Entrepreneurship","Nutrition","Fitness","Mindfulness","Science","History","Career","Writing"];
   const KIND_LABEL = { idea: "Key idea", quote: "Quote", stat: "Evidence", try: "Takeaway" };
   const ICON = {
@@ -258,7 +272,7 @@ main { flex: 1; min-height: 0; position: relative; }
   function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
   function ytUrl(id) { return /^[A-Za-z0-9_-]{6,20}$/.test(id || "") ? "https://www.youtube.com/watch?v=" + id : null; }
   function store(key, val) { try { if (val === undefined) return JSON.parse(localStorage.getItem(key) || "null"); localStorage.setItem(key, JSON.stringify(val)); } catch (e) { return null; } }
-  function niceDate(d) { try { return new Date(d + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }); } catch (e) { return d; } }
+  function niceDate(d) { if (String(d).startsWith("my-")) return "Your creation"; try { return new Date(d + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }); } catch (e) { return d; } }
   let toastTimer;
   function toast(msg) { document.querySelectorAll(".toast").forEach(t => t.remove()); const t = h("div", { class: "toast", role: "status" }, msg); document.body.append(t); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.remove(), 2200); }
   function status(msg) { const s = $("status"); s.hidden = !msg; s.textContent = msg || ""; }
@@ -271,10 +285,15 @@ main { flex: 1; min-height: 0; position: relative; }
     loadDay: null,        // optional loader for days whose topics aren't fetched yet (iPhone app)
     requestMore: null,    // function that asks for more topics today, when this view can
     moreState: null,      // {state:"running"|"error", text}
+    made: [],             // your creations: {id, input, status, requestedAt, doneAt?, error?, topic?}
+    requestCreate: null,  // function(input) that asks for cards from a link or topic, when this view can
     seen: new Set(store("tenfold.seen") || [])
   };
 
-  function currentDay() { return S.days.find(d => d.date === S.dayId) || S.days[0] || null; }
+  function madeDay(m) { return m && m.status === "done" && m.topic && Array.isArray(m.topic.cards) ? { date: "my-" + m.id, made: true, title: m.topic.topic, topics: [m.topic] } : null; }
+  function madeDays() { return S.made.map(madeDay).filter(Boolean); }
+  function findDay(date) { return S.days.find(d => d.date === date) || madeDays().find(d => d.date === date) || null; }
+  function currentDay() { return findDay(S.dayId) || S.days[0] || null; }
   function cardId(day, t, i) { return day.date + "_" + slug(t.topic) + "_" + i; }
   function coverId(day, t) { return day.date + "_" + slug(t.topic) + "_cover"; }
   function topicIds(day, t) { return [coverId(day, t), ...(Array.isArray(t.cards) ? t.cards : []).map((c, i) => cardId(day, t, i))]; }
@@ -284,7 +303,8 @@ main { flex: 1; min-height: 0; position: relative; }
     let seen = 0; day.topics.forEach(t => { if (topicSeen(day, t)) seen++; });
     return { seen, total: day.topics.length };
   }
-  function isLatest(day) { return S.days[0] && day && S.days[0].date === day.date; }
+  function isLatest(day) { return !!(S.days[0] && day && !day.made && S.days[0].date === day.date); }
+  function srcUrl(u) { return /^https:\/\/[^\s]+$/.test(u || "") ? u : null; }
 
   // ---------- feed ----------
   let slides = [];
@@ -308,7 +328,8 @@ main { flex: 1; min-height: 0; position: relative; }
     const latest = isLatest(day);
     const topics = day.topics;
     topics.forEach((t, ti) => {
-      const hu = hue(t.topic), v = t.video || {}, url = ytUrl(v.id), cards = Array.isArray(t.cards) ? t.cards : [];
+      const hu = hue(t.topic), v = t.video || {}, src = t.source || {}, url = ytUrl(v.id) || srcUrl(src.url), cards = Array.isArray(t.cards) ? t.cards : [];
+      const isVideo = !!ytUrl(v.id);
       const total = cards.length + 1;
       const chip = h("button", { class: "chip", style: "--hue:" + hu, onclick: () => goTo(slides.findIndex(s => s.topicIndex === ti)) },
         h("span", { class: "dot" }, String(ti + 1)), t.topic);
@@ -317,13 +338,14 @@ main { flex: 1; min-height: 0; position: relative; }
       // cover
       const cid = coverId(day, t);
       const cover = h("article", { class: "card cover" + (seenBefore.has(cid) ? " seen" : ""), style: "--hue:" + hu },
-        h("div", { class: "meta" }, h("span", { class: "topic" }, (ti + 1) + " / " + topics.length), seenBefore.has(cid) ? seenMark() : null, h("span", { class: "kind" }, latest ? "Today's video" : "Video")),
+        h("div", { class: "meta" }, h("span", { class: "topic" }, day.made ? "Your creation" : (ti + 1) + " / " + topics.length), seenBefore.has(cid) ? seenMark() : null, h("span", { class: "kind" }, isVideo ? (latest ? "Today's video" : "Video") : (src.kind || "Source"))),
         h("div", { class: "body" },
           h("div", { class: "topicbig" }, t.topic),
-          h("h2", null, v.title || "Untitled video"),
-          h("div", { class: "who" }, [v.speaker, v.channel].filter(Boolean).join(" · ") + (v.minutes ? " · " + v.minutes + " min" : "")),
+          h("h2", null, isVideo ? (v.title || "Untitled video") : (src.title || v.title || t.topic)),
+          isVideo ? h("div", { class: "who" }, [v.speaker, v.channel].filter(Boolean).join(" · ") + (v.minutes ? " · " + v.minutes + " min" : ""))
+                  : (src.author || src.site ? h("div", { class: "who" }, [src.author, src.site].filter(Boolean).join(" · ")) : null),
           v.book && v.book.title ? h("div", { class: "who" }, "Summary of " + v.book.title + (v.book.author ? " by " + v.book.author : "")) : null,
-          url ? h("a", { class: "watch", href: url, target: "_blank", rel: "noopener" }, h("span", { html: ICON.play }), "Watch on YouTube") : null,
+          url ? h("a", { class: "watch", href: url, target: "_blank", rel: "noopener" }, h("span", { html: ICON.play }), isVideo ? "Watch on YouTube" : "Open the source") : null,
           h("div", { class: "hint" }, cards.length + " idea cards · swipe up")),
         h("div", { class: "actions" }, h("span", { class: "count" }, "1 / " + total)));
       pushSlide(cover, { topicIndex: ti, id: cid });
@@ -343,7 +365,7 @@ main { flex: 1; min-height: 0; position: relative; }
           h("div", { class: "body" }, ...bodyKids),
           h("div", { class: "actions" },
             h("span", { class: "count" }, (ci + 2) + " / " + total),
-            url ? h("a", { class: "btn", href: url, target: "_blank", rel: "noopener", "aria-label": "Watch the video on YouTube" }, h("span", { html: ICON.play }), "Video") : null,
+            url ? h("a", { class: "btn", href: url, target: "_blank", rel: "noopener", "aria-label": isVideo ? "Watch the video on YouTube" : "Open the source" }, h("span", { html: ICON.play }), isVideo ? "Video" : "Source") : null,
             stashBtn));
         pushSlide(card, { topicIndex: ti, id });
       });
@@ -363,6 +385,12 @@ main { flex: 1; min-height: 0; position: relative; }
     const earlier = S.days.filter(d => d.date < day.date && Array.isArray(d.topics));
     const unseenEarlier = earlier.reduce((a, d) => a + d.topics.filter(t => !topicSeen(d, t)).length, 0);
     let text;
+    if (day.made) {
+      text = "That's every card from \u201c" + day.title + "\u201d. Make another, or head back to today's topics.";
+      btns.append(h("button", { class: "btn primary", onclick: () => pickDay(S.days[0] ? S.days[0].date : null) }, "Back to today"));
+      btns.append(h("button", { class: "btn", onclick: () => setView("create") }, "Create more"));
+      return h("article", { class: "card end", style: "--hue:150" }, h("div", { class: "body" }, h("h2", null, "End of your creation."), h("p", null, text), btns));
+    }
     if (latest) {
       if (S.moreState && S.moreState.state === "running") {
         text = S.moreState.text;
@@ -457,7 +485,7 @@ main { flex: 1; min-height: 0; position: relative; }
   // ---------- stashes ----------
   function snapshot(day, t, c, id) {
     return { cardId: id, date: day.date, topic: t.topic, kind: c.kind, title: c.title || "", body: c.body || "", attribution: c.attribution || "",
-      video: { id: (t.video || {}).id || "", title: (t.video || {}).title || "", speaker: (t.video || {}).speaker || "" } };
+      video: { id: (t.video || {}).id || "", title: (t.video || {}).title || (t.source || {}).title || "", speaker: (t.video || {}).speaker || (t.source || {}).author || "" } };
   }
   function itemFor(id) { return S.stash.items.find(x => x.cardId === id); }
   function paintStashButtons() {
@@ -590,17 +618,59 @@ main { flex: 1; min-height: 0; position: relative; }
   // ---------- views ----------
   function setView(v) {
     S.view = v;
-    ["today", "stashes", "topics", "search"].forEach(k => { $("view-" + k).hidden = k !== v; const t = $("tab-" + k); if (t) t.setAttribute("aria-pressed", k === v ? "true" : "false"); });
+    ["today", "stashes", "create", "topics", "search"].forEach(k => { $("view-" + k).hidden = k !== v; const t = $("tab-" + k); if (t) t.setAttribute("aria-pressed", k === v ? "true" : "false"); });
     $("searchbtn").setAttribute("aria-pressed", v === "search" ? "true" : "false");
     document.querySelector(".railwrap").hidden = v !== "today";
     if (v === "today" && !slides.length) renderFeed();
     if (v === "stashes") renderStashes();
     if (v === "topics") renderTopics();
     if (v === "search") renderSearch(true);
+    if (v === "create") renderCreate();
   }
   $("tab-today").onclick = () => setView("today");
   $("tab-stashes").onclick = () => setView("stashes");
   $("tab-topics").onclick = () => setView("topics");
+  $("tab-create").onclick = () => setView("create");
+
+  // ---------- create: your own link or topic into cards ----------
+  let makeDraft = "";
+  function madeStatus(m) {
+    if (m.status === "done") return "Ready · " + ((m.topic && m.topic.cards || []).length) + " cards";
+    if (m.status === "failed") return "Couldn't make cards" + (m.error ? ": " + m.error : "");
+    if (m.status === "working") return "Writing cards now…";
+    return "Queued · usually ready in 5 to 10 minutes";
+  }
+  function renderCreate() {
+    const root = $("create"); if (!root) return;
+    const focused = document.activeElement && document.activeElement.id === "makeinput";
+    root.replaceChildren();
+    root.append(h("h1", null, "Create"), h("p", { class: "lede" }, "Paste a link to a YouTube video or article, or type any topic you want to learn about. Claude turns it into a short deck of idea cards with the source credited."));
+    if (S.requestCreate) {
+      const ta = h("textarea", { id: "makeinput", maxlength: "500", placeholder: "e.g. https://www.youtube.com/watch?v=… or \u201chow compound interest works\u201d", "aria-label": "Link or topic" });
+      ta.value = makeDraft; ta.addEventListener("input", () => { makeDraft = ta.value; });
+      const go = h("button", { class: "btn primary", type: "submit" }, "Make cards");
+      root.append(h("form", { class: "makeform", onsubmit: async (e) => {
+          e.preventDefault(); const v = ta.value.trim(); if (!v) { ta.focus(); return; }
+          go.disabled = true;
+          const ok = await S.requestCreate(v);
+          go.disabled = false;
+          if (ok) { makeDraft = ""; renderCreate(); }
+        } }, ta, h("div", { class: "row" }, h("span", { class: "resultcount" }, "Links, articles or a topic. Up to 500 characters."), go)));
+      if (focused) setTimeout(() => { const i = $("makeinput"); if (i) i.focus(); }, 0);
+    } else {
+      root.append(h("div", { class: "makeform" }, h("p", { style: "margin:0" }, "Making new cards happens on claude.ai, where Claude can do the work. Your finished creations show up here on their own."),
+        h("div", { class: "row" }, h("a", { class: "btn primary", href: CREATE_URL, target: "_blank", rel: "noopener" }, "Create on claude.ai"))));
+    }
+    const list = h("div", { style: "display:flex;flex-direction:column;gap:8px;margin-top:6px" });
+    if (!S.made.length) list.append(h("div", { class: "empty" }, "Nothing created yet. Your decks will appear here."));
+    S.made.forEach(m => {
+      const d = madeDay(m);
+      const title = d ? d.title : (m.status === "failed" ? "Not made" : "On its way");
+      list.append(h("button", { class: "made", "data-state": m.status || "queued", style: "--hue:" + hue(title), disabled: d ? null : true, onclick: () => { if (!d) return; setView("today"); pickDay(d.date); } },
+        h("span", { class: "t" }, title), h("span", { class: "in" }, m.input || ""), h("span", { class: "s" }, madeStatus(m))));
+    });
+    root.append(h("h3", { style: "margin:18px 0 6px" }, "Your creations"), list);
+  }
   $("daybtn").onclick = openDaySheet;
   $("searchbtn").onclick = () => setView(S.view === "search" ? "today" : "search");
 
@@ -609,10 +679,10 @@ main { flex: 1; min-height: 0; position: relative; }
   function norm(x) { return String(x || "").toLowerCase(); }
   function allEntries() {
     const out = [];
-    S.days.forEach(d => { if (Array.isArray(d.topics)) d.topics.forEach((t, ti) => {
-      const v = t.video || {};
+    [...S.days, ...madeDays()].forEach(d => { if (Array.isArray(d.topics)) d.topics.forEach((t, ti) => {
+      const v = t.video || {}, sr = t.source || {};
       (t.cards || []).forEach((c, ci) => out.push({ src: "card", day: d, ti, topic: t.topic, kind: c.kind, title: c.title || "", body: c.body || "", attribution: c.attribution || "",
-        extra: [v.title, v.speaker, v.channel, v.book && v.book.title, v.book && v.book.author].filter(Boolean).join(" "), vtitle: v.title || "", id: cardId(d, t, ci) }));
+        extra: [v.title, v.speaker, v.channel, v.book && v.book.title, v.book && v.book.author, sr.title, sr.author, sr.site].filter(Boolean).join(" "), vtitle: v.title || sr.title || "", id: cardId(d, t, ci) }));
     }); });
     return out;
   }
@@ -678,7 +748,7 @@ main { flex: 1; min-height: 0; position: relative; }
       const dateStr = e.day ? (isLatest(e.day) ? "Today" : niceDate(e.day.date)) : (e.date ? niceDate(e.date) : "");
       const isQuote = e.kind === "quote";
       const btn = h("button", { class: "hit", style: "--hue:" + hue(e.topic), onclick: () => {
-          const d = e.day || S.days.find(x => x.date === e.date);
+          const d = e.day || findDay(e.date);
           if (!d) { toast("That day isn't available any more"); return; }
           setView("today");
           const ti = e.day ? e.ti : (Array.isArray(d.topics) ? d.topics.findIndex(t => t.topic === e.topic) : 0);
@@ -700,7 +770,7 @@ main { flex: 1; min-height: 0; position: relative; }
   function renderDayBtn() {
     const d = currentDay(), btn = $("daybtn");
     btn.hidden = !d;
-    if (d) $("daylabel").textContent = isLatest(d) ? "Today" : niceDate(d.date);
+    if (d) $("daylabel").textContent = d.made ? "Creation" : isLatest(d) ? "Today" : niceDate(d.date);
   }
   function renderDatePick() { renderDayBtn(); }
   function openDaySheet() {
@@ -765,6 +835,7 @@ main { flex: 1; min-height: 0; position: relative; }
       status(S.days.length ? "Offline. Showing the cards saved on this phone." : "You're offline and no cards are saved on this phone yet.");
     }
     try { S.prefs = await getJSON("data/prefs.json"); if (S.view === "topics") renderTopics(); } catch (e) {}
+    try { const mm = await getJSON("data/made.json"); if (mm && Array.isArray(mm.items)) { S.made = mm.items.filter(m => m && m.id); if (S.view === "create") renderCreate(); if (String(S.dayId).startsWith("my-")) renderFeed(); } } catch (e) {}
     loading = false;
     const sp = document.getElementById("splash"); if (sp) { sp.classList.add("gone"); setTimeout(() => sp.remove(), 400); }
   }

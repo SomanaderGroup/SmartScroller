@@ -1002,14 +1002,15 @@ main { flex: 1; min-height: 0; position: relative; }
       }
     };
     function setStatus(t) { A.status = t; if (S.view === "profile") { const el = document.querySelector("#profile .acct .resultcount"); if (el) el.textContent = t; } }
-    let pushTimer = null, pulling = false;
+    function syncErr(e) { return e instanceof TypeError ? "Not synced yet: offline" : "Not synced: " + (e && e.message || "error"); }
+        let pushTimer = null, pulling = false;
     async function push() {
       if (!A.user) return;
       try {
         await rest("user_state", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
           body: JSON.stringify({ user_id: A.user.id, stash: S.stash, seen: [...S.seen].slice(-3000), taste: S.taste, updated_at: new Date().toISOString() }) });
         setStatus("Synced " + new Date().toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }));
-      } catch (e) { setStatus("Not synced yet: offline"); }
+      } catch (e) { setStatus(syncErr(e)); }
     }
     A.changed = () => { if (!A.user || pulling) return; clearTimeout(pushTimer); pushTimer = setTimeout(push, 2500); };
     async function pull() {
@@ -1032,7 +1033,7 @@ main { flex: 1; min-height: 0; position: relative; }
         await push();
         paintStashButtons(); paintTaste();
         if (S.view === "today") renderFeed(); else setView(S.view);
-      } catch (e) { pulling = false; if (A.user) setStatus("Not synced yet: offline"); }
+      } catch (e) { pulling = false; if (A.user) setStatus(syncErr(e)); }
     }
     A.pull = pull;
     // sign in with Google: Supabase sends us back here with the session in the address

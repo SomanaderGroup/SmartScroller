@@ -72,6 +72,16 @@ header.top { display: flex; align-items: center; gap: 12px; padding-block: 12px 
 .dayrow .t { flex: 1; min-width: 0; font-size: .78rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dayrow .p { font-family: var(--f-mono); font-size: .7rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .dayrow .p.all { color: var(--accent); }
+.searchbox { display: flex; gap: 8px; }
+.searchbox input { flex: 1; min-width: 0; font: inherit; font-size: 1rem; padding: 11px 13px; border-radius: 11px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.filters { display: flex; gap: 6px; flex-wrap: wrap; }
+.filters button { --c: hsl(var(--hue) 62% var(--chip-l)); border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 10px; font-size: .8rem; color: var(--muted); }
+.filters button[aria-pressed="true"] { border-color: var(--c); color: var(--ink); background: hsl(var(--hue) 60% var(--chip-bg-l)); }
+.hit { --c: hsl(var(--hue) 62% var(--chip-l)); display: flex; flex-direction: column; gap: 6px; text-align: left; width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; min-width: 0; }
+.hit h3 { margin: 0; font-size: 1.02rem; letter-spacing: -.01em; }
+.hit p { margin: 0; font-family: var(--f-read); line-height: 1.5; font-size: .95rem; color: var(--muted); }
+.hit mark { background: hsl(var(--hue) 70% var(--chip-bg-l)); color: var(--ink); border-radius: 3px; padding: 0 2px; }
+.resultcount { font-family: var(--f-mono); font-size: .72rem; color: var(--muted); }
 .endbtns { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
 nav.tabs { display: flex; gap: 2px; background: var(--raised); border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
 nav.tabs button { border: 0; background: transparent; padding: 6px 12px; border-radius: 7px; font-weight: 500; font-size: .85rem; color: var(--muted); }
@@ -189,6 +199,7 @@ main { flex: 1; min-height: 0; position: relative; }
 <div class="app">
   <header class="top gutter">
     <div class="brand"><b>SmartScroller</b><span class="ten">10 TOPICS / DAY</span></div>
+    <button id="searchbtn" class="lucky" aria-label="Search cards and stashes"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg></button>
     <button id="lucky" class="lucky" aria-label="Lucky dip: jump to a random card you haven't seen"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="12" height="12" rx="3"/><circle cx="5.5" cy="5.5" r="1" fill="currentColor"/><circle cx="10.5" cy="10.5" r="1" fill="currentColor"/><circle cx="8" cy="8" r="1" fill="currentColor"/></svg><span>Lucky dip</span></button>
     <nav class="tabs" aria-label="Sections">
       <button id="tab-today" aria-pressed="true">Today</button>
@@ -207,6 +218,7 @@ main { flex: 1; min-height: 0; position: relative; }
       </div>
     </section>
     <section class="view page gutter" id="view-stashes" hidden><div class="page-inner" id="stashes"></div></section>
+    <section class="view page gutter" id="view-search" hidden><div class="page-inner" id="search"></div></section>
     <section class="view page gutter" id="view-topics" hidden><div class="page-inner" id="topics"></div></section>
   </main>
 </div>
@@ -380,8 +392,9 @@ main { flex: 1; min-height: 0; position: relative; }
   }
   function applyJump() {
     if (!pendingJump || S.dayId !== pendingJump.date || !slides.length || !slides.some(s => s.id)) return false;
-    const ti = pendingJump.topicIndex; pendingJump = null;
-    let i = slides.findIndex(s => s.topicIndex === ti && s.id && !S.seen.has(s.id));
+    const ti = pendingJump.topicIndex, want = pendingJump.id; pendingJump = null;
+    let i = want ? slides.findIndex(s => s.id === want) : -1;
+    if (i < 0) i = slides.findIndex(s => s.topicIndex === ti && s.id && !S.seen.has(s.id));
     if (i < 0) i = slides.findIndex(s => s.topicIndex === ti);
     if (i >= 0) requestAnimationFrame(() => slides[i].el.scrollIntoView({ behavior: "instant", block: "start" }));
     return true;
@@ -434,6 +447,7 @@ main { flex: 1; min-height: 0; position: relative; }
   $("prev").onclick = () => goTo(cur - 1);
   $("next").onclick = () => goTo(cur + 1);
   document.addEventListener("keydown", (e) => {
+    if (e.key === "/" && S.view !== "search" && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); setView("search"); return; }
     if (S.view !== "today" || document.querySelector(".scrim") || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
     if (["ArrowDown", "ArrowRight", "j", " "].includes(e.key)) { e.preventDefault(); goTo(cur + 1); }
     else if (["ArrowUp", "ArrowLeft", "k"].includes(e.key)) { e.preventDefault(); goTo(cur - 1); }
@@ -465,6 +479,7 @@ main { flex: 1; min-height: 0; position: relative; }
     }
     paintStashButtons();
     if (S.view === "stashes") renderStashes();
+    if (S.view === "search") paintResults();
   }
   function openStashSheet(snap) {
     let item = itemFor(snap.cardId);
@@ -575,16 +590,111 @@ main { flex: 1; min-height: 0; position: relative; }
   // ---------- views ----------
   function setView(v) {
     S.view = v;
-    ["today", "stashes", "topics"].forEach(k => { $("view-" + k).hidden = k !== v; $("tab-" + k).setAttribute("aria-pressed", k === v ? "true" : "false"); });
+    ["today", "stashes", "topics", "search"].forEach(k => { $("view-" + k).hidden = k !== v; const t = $("tab-" + k); if (t) t.setAttribute("aria-pressed", k === v ? "true" : "false"); });
+    $("searchbtn").setAttribute("aria-pressed", v === "search" ? "true" : "false");
     document.querySelector(".railwrap").hidden = v !== "today";
     if (v === "today" && !slides.length) renderFeed();
     if (v === "stashes") renderStashes();
     if (v === "topics") renderTopics();
+    if (v === "search") renderSearch(true);
   }
   $("tab-today").onclick = () => setView("today");
   $("tab-stashes").onclick = () => setView("stashes");
   $("tab-topics").onclick = () => setView("topics");
   $("daybtn").onclick = openDaySheet;
+  $("searchbtn").onclick = () => setView(S.view === "search" ? "today" : "search");
+
+  // ---------- search and browse ----------
+  const SQ = { q: "", topic: null, scope: "all" };
+  function norm(x) { return String(x || "").toLowerCase(); }
+  function allEntries() {
+    const out = [];
+    S.days.forEach(d => { if (Array.isArray(d.topics)) d.topics.forEach((t, ti) => {
+      const v = t.video || {};
+      (t.cards || []).forEach((c, ci) => out.push({ src: "card", day: d, ti, topic: t.topic, kind: c.kind, title: c.title || "", body: c.body || "", attribution: c.attribution || "",
+        extra: [v.title, v.speaker, v.channel, v.book && v.book.title, v.book && v.book.author].filter(Boolean).join(" "), vtitle: v.title || "", id: cardId(d, t, ci) }));
+    }); });
+    return out;
+  }
+  function highlight(text, q) {
+    const frag = document.createDocumentFragment(); const t = String(text || "");
+    if (!q) { frag.append(t); return frag; }
+    const lo = t.toLowerCase(); let i = 0, j;
+    while ((j = lo.indexOf(q, i)) >= 0) { frag.append(t.slice(i, j)); frag.append(h("mark", null, t.slice(j, j + q.length))); i = j + q.length; }
+    frag.append(t.slice(i)); return frag;
+  }
+  let searchTimer;
+  async function renderSearch(focus) {
+    const root = $("search");
+    if (!root.firstChild) {
+      const input = h("input", { id: "searchinput", type: "search", placeholder: "Search ideas, videos, books, speakers", "aria-label": "Search", autocomplete: "off" });
+      input.addEventListener("input", () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { SQ.q = input.value; paintResults(); }, 120); });
+      root.append(h("h1", null, "Search"), h("p", { class: "lede" }, "Find any idea from any day, or browse everything on one topic."),
+        h("div", { class: "searchbox" }, input),
+        h("div", { class: "filters", id: "scopefilters" }), h("div", { class: "filters", id: "topicfilters" }),
+        h("div", { class: "resultcount", id: "resultcount" }), h("div", { id: "results", style: "display:flex;flex-direction:column;gap:8px" }));
+    }
+    if (focus) { const i = $("searchinput"); if (i) setTimeout(() => i.focus(), 50); }
+    paintResults();
+    if (S.loadDay && S.days.some(d => !Array.isArray(d.topics))) {
+      $("resultcount").textContent = "Loading every day…";
+      await Promise.all(S.days.filter(d => !Array.isArray(d.topics)).map(d => S.loadDay(d.date).catch(() => null)));
+      paintResults();
+    }
+  }
+  function paintResults() {
+    if (S.view !== "search" || !$("results")) return;
+    const q = norm(SQ.q).trim();
+    const entries = allEntries();
+    // scope chips
+    const scopes = [["all", "Everything"], ["stash", "My stashes (" + S.stash.items.length + ")"], ["unseen", "Not seen yet"]];
+    $("scopefilters").replaceChildren(...scopes.map(([k, label]) => h("button", { style: "--hue:220", "aria-pressed": SQ.scope === k ? "true" : "false", onclick: () => { SQ.scope = k; paintResults(); } }, label)));
+    // topic chips: every topic that has cards, most cards first
+    const counts = {}; entries.forEach(e => counts[e.topic] = (counts[e.topic] || 0) + 1);
+    S.stash.items.forEach(it => { if (!counts[it.topic]) counts[it.topic] = 0; });
+    const topics = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b));
+    $("topicfilters").replaceChildren(...topics.map(t => h("button", { style: "--hue:" + hue(t), "aria-pressed": SQ.topic === t ? "true" : "false", onclick: () => { SQ.topic = SQ.topic === t ? null : t; paintResults(); } }, t)));
+    let list;
+    if (SQ.scope === "stash") list = S.stash.items.map(it => ({ src: "stash", it, topic: it.topic, kind: it.kind, title: it.title, body: it.body, attribution: it.attribution, extra: [it.video && it.video.title, it.video && it.video.speaker].join(" "), vtitle: it.video && it.video.title, date: it.date, id: it.cardId }));
+    else list = entries.filter(e => SQ.scope !== "unseen" || !S.seen.has(e.id));
+    if (SQ.topic) list = list.filter(e => e.topic === SQ.topic);
+    if (q) {
+      const words = q.split(/\s+/).filter(Boolean);
+      list = list.map(e => {
+        const hay = [norm(e.title), norm(e.body), norm(e.attribution), norm(e.extra), norm(e.topic)];
+        if (!words.every(w => hay.some(x => x.includes(w)))) return null;
+        const score = words.reduce((a, w) => a + (hay[0].includes(w) ? 3 : 0) + (hay[4].includes(w) ? 2 : 0) + (hay[1].includes(w) ? 1 : 0), 0);
+        return { e, score };
+      }).filter(Boolean).sort((a, b) => b.score - a.score).map(x => x.e);
+    }
+    const res = $("results"); res.replaceChildren();
+    const shown = list.slice(0, 60);
+    $("resultcount").textContent = (q || SQ.topic || SQ.scope !== "all")
+      ? list.length + " card" + (list.length === 1 ? "" : "s") + (list.length > shown.length ? ", showing the first " + shown.length : "")
+      : "Everything: " + list.length + " cards. Type to search, or pick a topic to browse.";
+    if (!list.length) { res.append(h("div", { class: "empty" }, q ? "No cards match \u201c" + SQ.q.trim() + "\u201d. Try a shorter word, or clear the topic filter." : "Nothing here yet.")); return; }
+    const hl = q.split(/\s+/).filter(Boolean)[0] || "";
+    shown.forEach(e => {
+      const dateStr = e.day ? (isLatest(e.day) ? "Today" : niceDate(e.day.date)) : (e.date ? niceDate(e.date) : "");
+      const isQuote = e.kind === "quote";
+      const btn = h("button", { class: "hit", style: "--hue:" + hue(e.topic), onclick: () => {
+          const d = e.day || S.days.find(x => x.date === e.date);
+          if (!d) { toast("That day isn't available any more"); return; }
+          setView("today");
+          const ti = e.day ? e.ti : (Array.isArray(d.topics) ? d.topics.findIndex(t => t.topic === e.topic) : 0);
+          openAtCard(d.date, ti, e.id);
+        } },
+        h("div", { class: "meta" }, h("span", { class: "topic" }, e.topic), S.seen.has(e.id) ? seenMark() : null, h("span", { class: "kind" }, KIND_LABEL[e.kind] || "Key idea")),
+        isQuote ? null : h("h3", null, highlight(e.title, hl)),
+        h("p", null, highlight(isQuote ? "\u201c" + e.body + "\u201d" + (e.attribution ? " \u2014 " + e.attribution : "") : e.body, hl)),
+        h("div", { class: "resultcount" }, [dateStr, e.vtitle].filter(Boolean).join(" \u00b7 ")));
+      res.append(btn);
+    });
+  }
+  function openAtCard(date, ti, id) {
+    pendingJump = { date, topicIndex: ti, id };
+    if (S.dayId !== date) { S.dayId = date; renderDayBtn(); renderFeed(); } else { renderFeed(); }
+  }
   $("lucky").onclick = luckyDip;
   function pickDay(date) { S.dayId = date; cur = 0; renderDayBtn(); renderFeed(); }
   function renderDayBtn() {

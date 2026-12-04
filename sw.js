@@ -1,5 +1,5 @@
 // SmartScroller service worker: app shell cached up front, cards network-first with offline fallback.
-const SHELL = "tenfold-shell-v7";
+const SHELL = "tenfold-shell-v8";
 const DATA = "tenfold-data-v1";
 const SHELL_FILES = ["./", "index.html", "manifest.webmanifest", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png"];
 

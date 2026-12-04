@@ -715,6 +715,8 @@ main { flex: 1; min-height: 0; position: relative; }
           const r = authMode === "up" ? await A.signUp(email.value.trim(), pw.value) : await A.signIn(email.value.trim(), pw.value);
           go.disabled = false; authErr = r && r.error ? r.error : ""; if (r && r.note) toast(r.note); renderProfile();
         } },
+        A.oauth ? h("div", { class: "row" }, (A.providers || []).map(pv => h("button", { class: "btn", type: "button", style: "flex:1;justify-content:center;padding:10px", onclick: () => A.oauth(pv) }, "Continue with " + (pv === "google" ? "Google" : pv === "apple" ? "Apple" : pv)))) : null,
+        A.oauth ? h("p", { class: "legend", style: "text-align:center" }, "or use your email") : null,
         h("p", { style: "margin:0" }, authMode === "up" ? "Create a free account to keep your stashes, seen cards and likes in sync across your devices." : "Sign in to sync your stashes, seen cards and likes across your devices."),
         h("label", null, "Email", email), h("label", null, "Password" + (authMode === "up" ? " (at least 8 characters)" : ""), pw),
         authErr ? h("p", { class: "err", role: "alert" }, authErr) : null,
@@ -1028,7 +1030,29 @@ main { flex: 1; min-height: 0; position: relative; }
       } catch (e) { pulling = false; if (A.user) setStatus("Not synced yet: offline"); }
     }
     A.pull = pull;
-    if (A.user) pull();
+    // sign in with Google: Supabase sends us back here with the session in the address
+    A.providers = ["google"];
+    A.oauth = (provider) => {
+      const back = location.origin + location.pathname;
+      location.href = SB_URL + "/auth/v1/authorize?provider=" + encodeURIComponent(provider) + "&redirect_to=" + encodeURIComponent(back);
+    };
+    const hp = new URLSearchParams(location.hash.replace(/^#/, ""));
+    if (hp.get("access_token")) {
+      history.replaceState(null, "", location.pathname + location.search);
+      (async () => {
+        try {
+          const r = await fetch(SB_URL + "/auth/v1/user", { headers: { apikey: SB_KEY, Authorization: "Bearer " + hp.get("access_token") } });
+          const u = await r.json();
+          if (!r.ok || !u.id) throw new Error("user");
+          keep({ access_token: hp.get("access_token"), refresh_token: hp.get("refresh_token"), expires_in: +hp.get("expires_in") || 3600, user: u });
+          toast("Signed in. Your progress is syncing."); setView("profile"); await pull();
+        } catch (e) { toast("Couldn't finish signing in. Try again."); }
+      })();
+    } else if (hp.get("error_description") || hp.get("error")) {
+      history.replaceState(null, "", location.pathname + location.search);
+      authErr = "Sign-in didn't finish: " + (hp.get("error_description") || hp.get("error")).replace(/\+/g, " ");
+      setTimeout(() => setView("profile"), 0);
+    } else if (A.user) pull();
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && A.user) pull(); else if (A.user) { clearTimeout(pushTimer); push(); } });
   })();
   S.tasteSyncLink = () => {

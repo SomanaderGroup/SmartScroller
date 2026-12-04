@@ -135,7 +135,21 @@ main { flex: 1; min-height: 0; position: relative; }
 .nav-arrows button { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; box-shadow: var(--shadow); }
 .nav-arrows svg { width: 16px; height: 16px; }
 @media (max-width: 760px) { .nav-arrows { display: none; } .brand .ten { display: none; } nav.tabs button { padding: 6px 9px; } }
-@media (max-width: 400px) { nav.tabs button { padding: 6px 7px; font-size: .8rem; } }
+@media (max-width: 400px) { nav.tabs button { padding: 6px 6px; font-size: .78rem; } }
+.quiz { --c: hsl(var(--hue) 62% var(--chip-l)); display: flex; flex-direction: column; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px; box-shadow: var(--shadow); }
+.quiz .q { font-family: var(--f-read); font-size: 1.05rem; line-height: 1.5; margin: 0; }
+.quiz .ask { font-weight: 600; margin: 0; }
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opts button { text-align: left; border: 1px solid var(--line); background: var(--raised); border-radius: 11px; padding: 11px 13px; font-size: .95rem; line-height: 1.35; color: var(--ink); }
+.opts button.right { border-color: hsl(145 55% 42%); background: hsl(145 55% 42% / .14); }
+.opts button.wrong { border-color: hsl(0 65% 50%); background: hsl(0 65% 50% / .12); }
+.opts button:disabled { cursor: default; opacity: 1; }
+.qbar { height: 6px; border-radius: 99px; background: var(--raised); overflow: hidden; }
+.qbar i { display: block; height: 100%; background: var(--accent); }
+.boxes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.boxes div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px 4px; text-align: center; }
+.boxes b { display: block; font-size: 1.1rem; }
+.boxes span { font-family: var(--f-mono); font-size: .64rem; color: var(--muted); }
 .taste { display: inline-flex; gap: 6px; margin-left: auto; }
 .taste .btn[aria-pressed="true"] { background: hsl(var(--hue) 60% var(--chip-bg-l)); border-color: hsl(var(--hue) 62% var(--chip-l)); color: var(--ink); }
 .likes { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -228,6 +242,7 @@ main { flex: 1; min-height: 0; position: relative; }
       <button id="tab-today" aria-pressed="true">Today</button>
       <button id="tab-stashes" aria-pressed="false">Stashes</button>
       <button id="tab-create" aria-pressed="false">Create</button>
+      <button id="tab-review" aria-pressed="false">Review</button>
       <button id="tab-topics" aria-pressed="false">Topics</button>
     </nav>
   </header>
@@ -243,6 +258,7 @@ main { flex: 1; min-height: 0; position: relative; }
     </section>
     <section class="view page gutter" id="view-stashes" hidden><div class="page-inner" id="stashes"></div></section>
     <section class="view page gutter" id="view-create" hidden><div class="page-inner" id="create"></div></section>
+    <section class="view page gutter" id="view-review" hidden><div class="page-inner" id="review"></div></section>
     <section class="view page gutter" id="view-profile" hidden><div class="page-inner" id="profile"></div></section>
     <section class="view page gutter" id="view-search" hidden><div class="page-inner" id="search"></div></section>
     <section class="view page gutter" id="view-topics" hidden><div class="page-inner" id="topics"></div></section>
@@ -304,7 +320,8 @@ main { flex: 1; min-height: 0; position: relative; }
     made: [],             // your creations: {id, input, status, requestedAt, doneAt?, error?, topic?}
     requestCreate: null,  // function(input) that asks for cards from a link or topic, when this view can
     seen: new Set(store("tenfold.seen") || []),
-    taste: store("tenfold.taste") || {},   // {coverId: {v: 1|-1, topic, channel, at}}
+    taste: store("tenfold.taste") || {},
+    review: store("tenfold.review") || {},   // {cardId: {box 1-5, due YYYY-MM-DD, right, wrong, last}}   // {coverId: {v: 1|-1, topic, channel, at}}
     saveTaste: null,      // function that syncs taste to the page database, when this view can
     account: null,        // optional sign-in and sync (iPhone app): {user, profile, status, signIn, signUp, signOut, saveProfile, changed}
   };
@@ -672,7 +689,7 @@ main { flex: 1; min-height: 0; position: relative; }
   // ---------- views ----------
   function setView(v) {
     S.view = v;
-    ["today", "stashes", "create", "topics", "search", "profile"].forEach(k => { $("view-" + k).hidden = k !== v; const t = $("tab-" + k); if (t) t.setAttribute("aria-pressed", k === v ? "true" : "false"); });
+    ["today", "stashes", "create", "review", "topics", "search", "profile"].forEach(k => { $("view-" + k).hidden = k !== v; const t = $("tab-" + k); if (t) t.setAttribute("aria-pressed", k === v ? "true" : "false"); });
     $("searchbtn").setAttribute("aria-pressed", v === "search" ? "true" : "false");
     document.querySelector(".railwrap").hidden = v !== "today";
     if (v === "today" && !slides.length) renderFeed();
@@ -681,12 +698,126 @@ main { flex: 1; min-height: 0; position: relative; }
     if (v === "search") renderSearch(true);
     if (v === "create") renderCreate();
     if (v === "profile") renderProfile();
+    if (v === "review") renderReview();
     $("profilebtn").setAttribute("aria-pressed", v === "profile" ? "true" : "false");
   }
   $("tab-today").onclick = () => setView("today");
   $("tab-stashes").onclick = () => setView("stashes");
   $("tab-topics").onclick = () => setView("topics");
   $("tab-create").onclick = () => setView("create");
+  $("tab-review").onclick = () => setView("review");
+
+  // ---------- review: quizzes with spaced repetition ----------
+  const GAPS = [1, 3, 7, 14, 30];   // days until the next review, by box
+  function ymd(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function addDays(n) { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); }
+  function quizPool() {
+    const out = [];
+    [...S.days, ...madeDays()].forEach(d => { if (Array.isArray(d.topics)) d.topics.forEach(t => {
+      const v = t.video || {}, src = t.source || {};
+      (t.cards || []).forEach((c, ci) => { if (c.kind === "quote" || !c.title || !c.body) return;
+        out.push({ id: cardId(d, t, ci), day: d, topic: t.topic, title: c.title, body: c.body, kind: c.kind, from: v.title || src.title || t.topic }); });
+    }); });
+    return out;
+  }
+  function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function reviewStats(pool) {
+    const today = ymd(new Date());
+    const seen = pool.filter(c => S.seen.has(c.id));
+    const due = seen.filter(c => S.review[c.id] && S.review[c.id].due <= today);
+    const fresh = seen.filter(c => !S.review[c.id]);
+    const boxes = [0, 0, 0, 0, 0]; Object.values(S.review).forEach(r => { if (r && r.box) boxes[Math.min(5, r.box) - 1]++; });
+    return { seen, due, fresh, boxes };
+  }
+  function buildQuiz(pool, n) {
+    const st = reviewStats(pool);
+    const stashed = new Set(S.stash.items.map(x => x.cardId));
+    const pick = [...shuffle(st.due), ...shuffle(st.fresh).sort((a, b) => (stashed.has(b.id) ? 1 : 0) - (stashed.has(a.id) ? 1 : 0))].slice(0, n);
+    return pick.map(c => {
+      const sameDay = pool.filter(x => x.id !== c.id && x.day === c.day);
+      const others = pool.filter(x => x.id !== c.id && x.day !== c.day);
+      const useSource = Math.random() < 0.35 && new Set(pool.map(x => x.from)).size >= 4;
+      if (useSource) {
+        const froms = shuffle([...new Set(pool.map(x => x.from).filter(f => f !== c.from))]).slice(0, 3);
+        return { card: c, ask: "Which video or source taught this?", prompt: c.title + ". " + c.body, options: shuffle([c.from, ...froms]), answer: c.from };
+      }
+      const wrong = [...new Set(shuffle(sameDay).concat(shuffle(others)).map(x => x.title).filter(t => t !== c.title))].slice(0, 3);
+      return { card: c, ask: "Which idea is this?", prompt: c.body, options: shuffle([c.title, ...wrong]), answer: c.title };
+    }).filter(q => q.options.length >= 2);
+  }
+  function grade(id, ok) {
+    const r = S.review[id] || { box: 0, right: 0, wrong: 0 };
+    r.box = ok ? Math.min(5, (r.box || 0) + 1) : 1;
+    r.due = addDays(GAPS[r.box - 1]);
+    if (ok) r.right = (r.right || 0) + 1; else r.wrong = (r.wrong || 0) + 1;
+    r.last = ymd(new Date());
+    S.review[id] = r; store("tenfold.review", S.review); changed("review");
+  }
+  let Q = null;   // current session {qs, i, score, answered}
+  async function renderReview() {
+    const root = $("review"); if (!root) return;
+    if (Q) return paintQuestion();
+    root.replaceChildren(h("h1", null, "Review"), h("p", { class: "lede" }, "Quick quizzes on cards you've already seen. Get one right and it comes back later (1, 3, 7, 14, then 30 days). Miss it and it comes back tomorrow. This is spaced repetition, which helps ideas stick."));
+    if (S.loadDay && S.days.some(d => !Array.isArray(d.topics))) {
+      root.append(h("p", { class: "legend" }, "Loading your cards…"));
+      await Promise.all(S.days.filter(d => !Array.isArray(d.topics)).map(d => S.loadDay(d.date).catch(() => null)));
+      if (S.view !== "review" || Q) return;
+      root.lastChild.remove();
+    }
+    const pool = quizPool(), st = reviewStats(pool);
+    const ready = st.due.length + st.fresh.length;
+    root.append(h("div", { class: "boxes", "aria-label": "Cards by memory strength" }, st.boxes.map((n, i) => h("div", null, h("b", null, String(n)), h("span", null, ["LEARNING", "FAMILIAR", "GETTING IT", "STRONG", "MASTERED"][i])))));
+    root.append(h("p", { class: "legend" }, st.due.length + " due today · " + st.fresh.length + " seen but not yet quizzed · " + st.seen.length + " cards seen in total"));
+    if (!st.seen.length || pool.length < 4) {
+      root.append(h("div", { class: "empty" }, "Swipe through a few topics on Today first. Cards you've seen show up here as quiz questions."));
+      return;
+    }
+    const n = Math.min(10, ready);
+    root.append(h("div", { class: "row", style: "display:flex;gap:8px;flex-wrap:wrap" },
+      ready ? h("button", { class: "btn primary", style: "padding:11px 16px", onclick: () => startQuiz(n) }, "Start review (" + n + " question" + (n > 1 ? "s" : "") + ")")
+            : h("p", { class: "legend" }, "All caught up. Nothing is due today."),
+      h("button", { class: "btn", style: "padding:11px 16px", onclick: () => startQuiz(10, true) }, "Practise anyway")));
+  }
+  function startQuiz(n, any) {
+    const pool = quizPool();
+    let qs = buildQuiz(pool, n);
+    if (any && qs.length < n) {
+      const extra = shuffle(pool.filter(c => S.seen.has(c.id) && !qs.some(q => q.card.id === c.id))).slice(0, n - qs.length);
+      // reuse builder on a forced selection
+      const saved = S.review; const fake = {}; extra.forEach(c => fake[c.id] = { box: 1, due: "0000-00-00" });
+      S.review = { ...saved, ...fake }; qs = qs.concat(buildQuiz(pool, n).filter(q => fake[q.card.id])).slice(0, n); S.review = saved;
+    }
+    if (!qs.length) { toast("Nothing to quiz yet"); return; }
+    Q = { qs, i: 0, score: 0, answered: null }; paintQuestion();
+  }
+  function paintQuestion() {
+    const root = $("review"); root.replaceChildren();
+    if (Q.i >= Q.qs.length) {
+      const n = Q.qs.length, sc = Q.score; Q = null;
+      root.append(h("h1", null, "Done"), h("div", { class: "quiz", style: "--hue:150" },
+        h("p", { class: "ask" }, sc + " out of " + n + " right"),
+        h("p", { class: "q" }, sc === n ? "Perfect. Those cards move up and won't come back for a while." : "The ones you missed come back tomorrow. Spaced repetition does the rest."),
+        h("div", { style: "display:flex;gap:8px;flex-wrap:wrap" }, h("button", { class: "btn primary", onclick: () => renderReview() }, "Back to Review"), h("button", { class: "btn", onclick: () => setView("today") }, "Back to Today"))));
+      return;
+    }
+    const q = Q.qs[Q.i], c = q.card;
+    const opts = h("div", { class: "opts" });
+    const next = h("button", { class: "btn primary", style: "align-self:flex-end;padding:10px 16px", hidden: true, onclick: () => { Q.i++; Q.answered = null; paintQuestion(); } }, Q.i + 1 < Q.qs.length ? "Next" : "See result");
+    const note = h("p", { class: "legend", hidden: true });
+    q.options.forEach(o => opts.append(h("button", { onclick: (e) => {
+      if (Q.answered != null) return;
+      const ok = o === q.answer; Q.answered = o; if (ok) Q.score++;
+      grade(c.id, ok);
+      opts.querySelectorAll("button").forEach(b => { b.disabled = true; if (b.textContent === q.answer) b.classList.add("right"); });
+      if (!ok) e.currentTarget.classList.add("wrong");
+      note.hidden = false; note.textContent = (ok ? "Right. " : "Not quite. ") + (q.ask.startsWith("Which video") ? "It's from \u201c" + c.from + "\u201d (" + c.topic + ")." : "\u201c" + c.title + "\u201d, from " + c.topic + ".");
+      next.hidden = false; next.focus();
+    } }, o)));
+    root.append(h("div", { class: "qbar", "aria-hidden": "true" }, h("i", { style: "width:" + Math.round(Q.i / Q.qs.length * 100) + "%" })),
+      h("p", { class: "legend" }, "Question " + (Q.i + 1) + " of " + Q.qs.length + " · " + c.topic),
+      h("div", { class: "quiz", style: "--hue:" + hue(c.topic) }, h("p", { class: "ask" }, q.ask), h("p", { class: "q" }, q.prompt), opts, note, next),
+      h("button", { class: "btn", style: "margin-top:10px", onclick: () => { Q = null; renderReview(); } }, "Stop"));
+  }
   $("profilebtn").onclick = () => setView(S.view === "profile" ? "today" : "profile");
 
   // ---------- profile and sign in ----------
@@ -1003,12 +1134,17 @@ main { flex: 1; min-height: 0; position: relative; }
     };
     function setStatus(t) { A.status = t; if (S.view === "profile") { const el = document.querySelector("#profile .acct .resultcount"); if (el) el.textContent = t; } }
     function syncErr(e) { return e instanceof TypeError ? "Not synced yet: offline" : "Not synced: " + (e && e.message || "error"); }
-        let pushTimer = null, pulling = false;
+        let pushTimer = null, pulling = false, hasReview = true;
     async function push() {
       if (!A.user) return;
       try {
-        await rest("user_state", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
-          body: JSON.stringify({ user_id: A.user.id, stash: S.stash, seen: [...S.seen].slice(-3000), taste: S.taste, updated_at: new Date().toISOString() }) });
+        const row = { user_id: A.user.id, stash: S.stash, seen: [...S.seen].slice(-3000), taste: S.taste, updated_at: new Date().toISOString() };
+        if (hasReview) row.review = S.review;
+        try { await rest("user_state", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(row) }); }
+        catch (e) {
+          if (hasReview && (e.code === "PGRST204" || /review/i.test(e.message))) { hasReview = false; delete row.review; await rest("user_state", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(row) }); }
+          else throw e;
+        }
         setStatus("Synced " + new Date().toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }));
       } catch (e) { setStatus(syncErr(e)); }
     }
@@ -1023,6 +1159,9 @@ main { flex: 1; min-height: 0; position: relative; }
         if (remote) {
           (remote.seen || []).forEach(id => S.seen.add(id)); store("tenfold.seen", [...S.seen].slice(-3000));
           S.taste = { ...(remote.taste || {}), ...S.taste }; store("tenfold.taste", S.taste);
+          if (!("review" in remote)) hasReview = false;
+          Object.entries(remote.review || {}).forEach(([k, r]) => { const mine = S.review[k]; if (!mine || (r && (r.last || "") > (mine.last || ""))) S.review[k] = r; });
+          store("tenfold.review", S.review);
           const rs = remote.stash || {}; const ids = new Set((rs.items || []).map(x => x.cardId));
           const extra = S.stash.items.filter(x => !ids.has(x.cardId));
           const lists = [...(rs.lists || [])]; S.stash.lists.forEach(l => { if (!lists.some(x => x.id === l.id)) lists.push(l); });

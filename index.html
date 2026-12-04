@@ -140,6 +140,14 @@ main { flex: 1; min-height: 0; position: relative; }
 .taste .btn[aria-pressed="true"] { background: hsl(var(--hue) 60% var(--chip-bg-l)); border-color: hsl(var(--hue) 62% var(--chip-l)); color: var(--ink); }
 .likes { display: flex; flex-wrap: wrap; gap: 6px; }
 .likes span { font-size: .8rem; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; background: var(--surface); }
+.acct { display: flex; flex-direction: column; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+.acct label { display: flex; flex-direction: column; gap: 4px; font-size: .82rem; color: var(--muted); }
+.acct input, .acct select { font: inherit; font-size: 1rem; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.acct .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.acct .err { color: hsl(0 65% 50%); font-size: .85rem; margin: 0; }
+.picks { display: flex; flex-wrap: wrap; gap: 6px; }
+.picks button { --c: hsl(var(--hue) 62% var(--chip-l)); border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 11px; font-size: .82rem; color: var(--muted); }
+.picks button[aria-pressed="true"] { border-color: var(--c); color: var(--ink); background: hsl(var(--hue) 60% var(--chip-bg-l)); }
 .makeform { display: flex; flex-direction: column; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
 .makeform textarea { font: inherit; font-size: 1rem; padding: 11px 13px; border-radius: 11px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); resize: vertical; min-height: 64px; }
 .makeform .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
@@ -214,6 +222,7 @@ main { flex: 1; min-height: 0; position: relative; }
   <header class="top gutter">
     <div class="brand"><b>SmartScroller</b><span class="ten">10 TOPICS / DAY</span></div>
     <button id="searchbtn" class="lucky" aria-label="Search cards and stashes"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg></button>
+    <button id="profilebtn" class="lucky" aria-label="Profile and sign in"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="5.5" r="2.8"/><path d="M2.5 14c.8-2.8 3-4.2 5.5-4.2s4.7 1.4 5.5 4.2"/></svg></button>
     <button id="lucky" class="lucky" aria-label="Lucky dip: jump to a random card you haven't seen"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="12" height="12" rx="3"/><circle cx="5.5" cy="5.5" r="1" fill="currentColor"/><circle cx="10.5" cy="10.5" r="1" fill="currentColor"/><circle cx="8" cy="8" r="1" fill="currentColor"/></svg><span>Lucky dip</span></button>
     <nav class="tabs" aria-label="Sections">
       <button id="tab-today" aria-pressed="true">Today</button>
@@ -234,6 +243,7 @@ main { flex: 1; min-height: 0; position: relative; }
     </section>
     <section class="view page gutter" id="view-stashes" hidden><div class="page-inner" id="stashes"></div></section>
     <section class="view page gutter" id="view-create" hidden><div class="page-inner" id="create"></div></section>
+    <section class="view page gutter" id="view-profile" hidden><div class="page-inner" id="profile"></div></section>
     <section class="view page gutter" id="view-search" hidden><div class="page-inner" id="search"></div></section>
     <section class="view page gutter" id="view-topics" hidden><div class="page-inner" id="topics"></div></section>
   </main>
@@ -295,8 +305,10 @@ main { flex: 1; min-height: 0; position: relative; }
     requestCreate: null,  // function(input) that asks for cards from a link or topic, when this view can
     seen: new Set(store("tenfold.seen") || []),
     taste: store("tenfold.taste") || {},   // {coverId: {v: 1|-1, topic, channel, at}}
-    saveTaste: null       // function that syncs taste to the page database, when this view can
+    saveTaste: null,      // function that syncs taste to the page database, when this view can
+    account: null,        // optional sign-in and sync (iPhone app): {user, profile, status, signIn, signUp, signOut, saveProfile, changed}
   };
+  function changed(what) { if (S.account && S.account.changed) S.account.changed(what); }
 
   // ---------- taste: what you like ----------
   function tasteScores(votes) {
@@ -312,6 +324,7 @@ main { flex: 1; min-height: 0; position: relative; }
     else S.taste[id] = { v, topic: t.topic, channel: (t.video && t.video.channel) || (t.source && t.source.site) || "", at: new Date().toISOString() };
     store("tenfold.taste", S.taste);
     if (S.saveTaste) S.saveTaste();
+    changed("taste");
     paintTaste();
     toast(!S.taste[id] ? "Cleared" : v > 0 ? "Noted. You'll see more like " + t.topic : "Noted. You'll see less of " + t.topic);
   }
@@ -484,7 +497,7 @@ main { flex: 1; min-height: 0; position: relative; }
       es.forEach(e => {
         if (e.isIntersecting && e.intersectionRatio > 0.6) {
           cur = +e.target.dataset.i; const s = slides[cur];
-          if (s && s.id && !S.seen.has(s.id)) { S.seen.add(s.id); store("tenfold.seen", [...S.seen].slice(-3000)); }
+          if (s && s.id && !S.seen.has(s.id)) { S.seen.add(s.id); store("tenfold.seen", [...S.seen].slice(-3000)); changed("seen"); }
           const day = currentDay(); if (day) store("tenfold.pos." + day.date, cur);
           paintRail();
         }
@@ -533,7 +546,7 @@ main { flex: 1; min-height: 0; position: relative; }
   let saving = Promise.resolve();
   function saveStash() {
     const data = JSON.parse(JSON.stringify(S.stash));
-    store("tenfold.app.stash", data);
+    store("tenfold.app.stash", data); changed("stash");
     if (S.db && S.uid) {
       saving = saving.then(() => S.db.doc("data/users/" + S.uid + "/stash").set(data)).catch(err => {
         toast(err && err.code === "quota_exceeded" ? "Stash storage is full. Remove a few cards." : "Couldn't sync your stash. It's saved on this device.");
@@ -659,7 +672,7 @@ main { flex: 1; min-height: 0; position: relative; }
   // ---------- views ----------
   function setView(v) {
     S.view = v;
-    ["today", "stashes", "create", "topics", "search"].forEach(k => { $("view-" + k).hidden = k !== v; const t = $("tab-" + k); if (t) t.setAttribute("aria-pressed", k === v ? "true" : "false"); });
+    ["today", "stashes", "create", "topics", "search", "profile"].forEach(k => { $("view-" + k).hidden = k !== v; const t = $("tab-" + k); if (t) t.setAttribute("aria-pressed", k === v ? "true" : "false"); });
     $("searchbtn").setAttribute("aria-pressed", v === "search" ? "true" : "false");
     document.querySelector(".railwrap").hidden = v !== "today";
     if (v === "today" && !slides.length) renderFeed();
@@ -667,11 +680,59 @@ main { flex: 1; min-height: 0; position: relative; }
     if (v === "topics") renderTopics();
     if (v === "search") renderSearch(true);
     if (v === "create") renderCreate();
+    if (v === "profile") renderProfile();
+    $("profilebtn").setAttribute("aria-pressed", v === "profile" ? "true" : "false");
   }
   $("tab-today").onclick = () => setView("today");
   $("tab-stashes").onclick = () => setView("stashes");
   $("tab-topics").onclick = () => setView("topics");
   $("tab-create").onclick = () => setView("create");
+  $("profilebtn").onclick = () => setView(S.view === "profile" ? "today" : "profile");
+
+  // ---------- profile and sign in ----------
+  let authMode = "in", authErr = "";
+  function renderProfile() {
+    const root = $("profile"); if (!root) return; root.replaceChildren();
+    root.append(h("h1", null, "Profile"));
+    const A = S.account;
+    // progress works without an account
+    const days = S.days.filter(d => Array.isArray(d.topics));
+    const finished = days.reduce((a, d) => a + d.topics.filter(t => topicSeen(d, t)).length, 0);
+    const today = S.days[0] && Array.isArray(S.days[0].topics) ? S.days[0] : null;
+    const todayCards = today ? today.topics.reduce((a, t) => a + topicIds(today, t).filter(id => S.seen.has(id)).length, 0) : 0;
+    const goal = (A && A.profile && A.profile.daily_goal) || 10;
+    root.append(h("p", { class: "lede" }, "Cards seen today: " + todayCards + " of your goal of " + goal + ". Topics finished overall: " + finished + ". Cards stashed: " + S.stash.items.length + "."));
+    if (!A) {
+      root.append(h("div", { class: "acct" }, h("p", { style: "margin:0" }, "On claude.ai you're already signed in with your claude.ai account, and your stashes are saved there. Sign in inside the SmartScroller iPhone app to sync your stashes, seen cards and likes between your devices.")));
+      return;
+    }
+    if (!A.user) {
+      const email = h("input", { type: "email", autocomplete: "email", required: true, id: "acct-email" });
+      const pw = h("input", { type: "password", autocomplete: authMode === "up" ? "new-password" : "current-password", minlength: "8", required: true, id: "acct-pw" });
+      const go = h("button", { class: "btn primary", type: "submit" }, authMode === "up" ? "Create account" : "Sign in");
+      const form = h("form", { class: "acct", onsubmit: async (e) => {
+          e.preventDefault(); go.disabled = true; authErr = "";
+          const r = authMode === "up" ? await A.signUp(email.value.trim(), pw.value) : await A.signIn(email.value.trim(), pw.value);
+          go.disabled = false; authErr = r && r.error ? r.error : ""; if (r && r.note) toast(r.note); renderProfile();
+        } },
+        h("p", { style: "margin:0" }, authMode === "up" ? "Create a free account to keep your stashes, seen cards and likes in sync across your devices." : "Sign in to sync your stashes, seen cards and likes across your devices."),
+        h("label", null, "Email", email), h("label", null, "Password" + (authMode === "up" ? " (at least 8 characters)" : ""), pw),
+        authErr ? h("p", { class: "err", role: "alert" }, authErr) : null,
+        h("div", { class: "row" }, go, h("button", { class: "btn", type: "button", onclick: () => { authMode = authMode === "up" ? "in" : "up"; authErr = ""; renderProfile(); } }, authMode === "up" ? "I already have an account" : "Create an account")));
+      root.append(form);
+      return;
+    }
+    const P = A.profile || {};
+    const name = h("input", { value: P.display_name || "", maxlength: "60", autocomplete: "nickname" });
+    const goalSel = h("select", null, [5, 10, 15, 20, 30, 50].map(n => h("option", { value: String(n), selected: n === (P.daily_goal || 10) ? true : null }, n + " cards a day")));
+    const chosen = new Set(P.interests || []);
+    const picks = h("div", { class: "picks" }, prefsPool().map(t => h("button", { type: "button", style: "--hue:" + hue(t), "aria-pressed": chosen.has(t) ? "true" : "false", onclick: (e) => { chosen.has(t) ? chosen.delete(t) : chosen.add(t); e.currentTarget.setAttribute("aria-pressed", chosen.has(t) ? "true" : "false"); } }, t)));
+    root.append(h("form", { class: "acct", onsubmit: async (e) => { e.preventDefault(); const r = await A.saveProfile({ display_name: name.value.trim(), daily_goal: +goalSel.value, interests: [...chosen] }); toast(r && r.error ? r.error : "Profile saved"); renderProfile(); } },
+      h("div", { class: "row", style: "justify-content:space-between" }, h("strong", null, A.user.email || "Signed in"), h("span", { class: "resultcount" }, A.status || "")),
+      h("label", null, "Your name", name), h("label", null, "Daily goal", goalSel),
+      h("label", null, "Interests"), picks,
+      h("div", { class: "row" }, h("button", { class: "btn primary", type: "submit" }, "Save profile"), h("button", { class: "btn", type: "button", onclick: async () => { await A.signOut(); renderProfile(); } }, "Sign out"))));
+  }
 
   // ---------- create: your own link or topic into cards ----------
   let makeDraft = "";
@@ -880,6 +941,96 @@ main { flex: 1; min-height: 0; position: relative; }
     loading = false;
     const sp = document.getElementById("splash"); if (sp) { sp.classList.add("gone"); setTimeout(() => sp.remove(), 400); }
   }
+  // ---------- accounts and sync (Supabase) ----------
+  const SB_URL = "https://hzxokgpavnmbqhnkoyfb.supabase.co";
+  const SB_KEY = "sb_publishable_fDUOR0_HzbyJ5f698vc85A_bqKledAr";
+  (function account() {
+    let sess = store("tenfold.app.auth");
+    const A = { user: sess && sess.user || null, profile: null, status: "" };
+    S.account = A;
+    function msg(j, fallback) { const m = j && (j.msg || j.error_description || j.message || j.error); return m ? String(m).replace(/^./, c => c.toUpperCase()) : fallback; }
+    async function authCall(path, body) {
+      const r = await fetch(SB_URL + "/auth/v1/" + path, { method: "POST", headers: { apikey: SB_KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      let j = null; try { j = await r.json(); } catch (e) {}
+      return { ok: r.ok, j };
+    }
+    function keep(j) {
+      sess = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + (j.expires_in || 3600) * 1000, user: { id: j.user.id, email: j.user.email } };
+      store("tenfold.app.auth", sess); A.user = sess.user;
+    }
+    async function token() {
+      if (!sess) return null;
+      if (Date.now() < sess.expires_at - 60000) return sess.access_token;
+      const r = await authCall("token?grant_type=refresh_token", { refresh_token: sess.refresh_token }).catch(() => null);
+      if (r && r.ok && r.j && r.j.access_token) { keep(r.j); return sess.access_token; }
+      if (r && !r.ok) { sess = null; store("tenfold.app.auth", null); A.user = null; A.profile = null; }
+      return null;
+    }
+    async function rest(path, opts) {
+      const t = await token(); if (!t) throw new Error("signed_out");
+      const r = await fetch(SB_URL + "/rest/v1/" + path, { ...opts, headers: { apikey: SB_KEY, Authorization: "Bearer " + t, "Content-Type": "application/json", ...(opts && opts.headers || {}) } });
+      if (!r.ok) throw new Error("http_" + r.status);
+      return r.status === 204 ? null : r.json().catch(() => null);
+    }
+    A.signUp = async (email, password) => {
+      const r = await authCall("signup", { email, password }).catch(() => null);
+      if (!r) return { error: "Couldn't reach the server. Check your connection." };
+      if (!r.ok) return { error: msg(r.j, "Couldn't create the account.") };
+      if (r.j && r.j.access_token) { keep(r.j); await pull(); return { note: "Account created. You're signed in." }; }
+      authMode = "in";
+      return { note: "Check your email and tap the confirmation link, then sign in here." };
+    };
+    A.signIn = async (email, password) => {
+      const r = await authCall("token?grant_type=password", { email, password }).catch(() => null);
+      if (!r) return { error: "Couldn't reach the server. Check your connection." };
+      if (!r.ok) return { error: /confirm/i.test(msg(r.j, "")) ? "Please confirm your email first, using the link we sent you." : msg(r.j, "Wrong email or password.") };
+      keep(r.j); await pull(); return { note: "Signed in. Your progress is syncing." };
+    };
+    A.signOut = async () => {
+      try { const t = await token(); if (t) await fetch(SB_URL + "/auth/v1/logout", { method: "POST", headers: { apikey: SB_KEY, Authorization: "Bearer " + t } }); } catch (e) {}
+      sess = null; store("tenfold.app.auth", null); A.user = null; A.profile = null; A.status = ""; toast("Signed out. Everything stays on this phone.");
+    };
+    A.saveProfile = async (p) => {
+      try { await rest("profiles?id=eq." + A.user.id, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ ...p, updated_at: new Date().toISOString() }) }); A.profile = { ...(A.profile || {}), ...p }; return {}; }
+      catch (e) { return { error: "Couldn't save your profile. Try again." }; }
+    };
+    function setStatus(t) { A.status = t; if (S.view === "profile") { const el = document.querySelector("#profile .acct .resultcount"); if (el) el.textContent = t; } }
+    let pushTimer = null, pulling = false;
+    async function push() {
+      if (!A.user) return;
+      try {
+        await rest("user_state", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+          body: JSON.stringify({ user_id: A.user.id, stash: S.stash, seen: [...S.seen].slice(-3000), taste: S.taste, updated_at: new Date().toISOString() }) });
+        setStatus("Synced " + new Date().toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }));
+      } catch (e) { setStatus("Not synced yet: offline"); }
+    }
+    A.changed = () => { if (!A.user || pulling) return; clearTimeout(pushTimer); pushTimer = setTimeout(push, 2500); };
+    async function pull() {
+      if (!A.user) return;
+      pulling = true;
+      try {
+        const [st, pr] = await Promise.all([rest("user_state?select=*&user_id=eq." + A.user.id), rest("profiles?select=*&id=eq." + A.user.id)]);
+        A.profile = pr && pr[0] || A.profile;
+        const remote = st && st[0];
+        if (remote) {
+          (remote.seen || []).forEach(id => S.seen.add(id)); store("tenfold.seen", [...S.seen].slice(-3000));
+          S.taste = { ...(remote.taste || {}), ...S.taste }; store("tenfold.taste", S.taste);
+          const rs = remote.stash || {}; const ids = new Set((rs.items || []).map(x => x.cardId));
+          const extra = S.stash.items.filter(x => !ids.has(x.cardId));
+          const lists = [...(rs.lists || [])]; S.stash.lists.forEach(l => { if (!lists.some(x => x.id === l.id)) lists.push(l); });
+          S.stash = { lists: lists.length ? lists : [{ id: "keep", name: "Keep" }], items: [...extra, ...(rs.items || [])] };
+          store("tenfold.app.stash", S.stash);
+        }
+        pulling = false;
+        await push();
+        paintStashButtons(); paintTaste();
+        if (S.view === "today") renderFeed(); else setView(S.view);
+      } catch (e) { pulling = false; if (A.user) setStatus("Not synced yet: offline"); }
+    }
+    A.pull = pull;
+    if (A.user) pull();
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && A.user) pull(); else if (A.user) { clearTimeout(pushTimer); push(); } });
+  })();
   S.tasteSyncLink = () => {
     const n = Object.keys(S.taste).length;
     if (!n) return null;

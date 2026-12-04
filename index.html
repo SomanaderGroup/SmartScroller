@@ -216,6 +216,18 @@ main { flex: 1; min-height: 0; position: relative; }
 .newstash input { flex: 1; min-width: 0; font: inherit; font-size: .9rem; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
 
 .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--surface); padding: 9px 14px; border-radius: 10px; font-size: .85rem; z-index: 30; }
+.goalring { --p: 0; flex: none; width: 38px; height: 38px; border-radius: 50%; border: 0; padding: 3px; background: conic-gradient(var(--accent) calc(var(--p) * 1%), var(--raised) 0); display: grid; place-items: center; }
+.goalring span { width: 100%; height: 100%; border-radius: 50%; background: var(--bg); display: grid; place-items: center; font-family: var(--f-mono); font-size: .68rem; color: var(--ink); }
+.goalring.met { background: conic-gradient(hsl(145 55% 42%) 100%, transparent 0); }
+.week { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; align-items: end; height: 70px; }
+.week i { display: block; border-radius: 4px 4px 2px 2px; background: var(--raised); min-height: 4px; }
+.week i.met { background: hsl(145 55% 42%); }
+.week i.part { background: var(--accent); opacity: .7; }
+.weeklbl { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; font-family: var(--f-mono); font-size: .58rem; color: var(--muted); text-align: center; }
+.stats3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stats3 div { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px; text-align: center; }
+.stats3 b { display: block; font-size: 1.3rem; }
+.stats3 span { font-size: .72rem; color: var(--muted); }
 .status { font-family: var(--f-mono); font-size: .7rem; color: var(--muted); padding-block: 0 6px; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -246,7 +258,7 @@ main { flex: 1; min-height: 0; position: relative; }
       <button id="tab-topics" aria-pressed="false">Topics</button>
     </nav>
   </header>
-  <div class="railwrap gutter"><button id="daybtn" class="datepick" aria-label="Choose a day"><span id="daylabel">Today</span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 4.5l3 3 3-3"/></svg></button><div class="rail" id="rail" aria-label="Today's topics"></div></div>
+  <div class="railwrap gutter"><button id="daybtn" class="datepick" aria-label="Choose a day"><span id="daylabel">Today</span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 4.5l3 3 3-3"/></svg></button><div class="rail" id="rail" aria-label="Today's topics"></div><button id="goalring" class="goalring" aria-label="Daily goal"><span id="goaltext">0</span></button></div>
   <div class="status gutter" id="status" hidden></div>
   <main>
     <section class="view" id="view-today">
@@ -321,11 +333,40 @@ main { flex: 1; min-height: 0; position: relative; }
     requestCreate: null,  // function(input) that asks for cards from a link or topic, when this view can
     seen: new Set(store("tenfold.seen") || []),
     taste: store("tenfold.taste") || {},
-    review: store("tenfold.review") || {},   // {cardId: {box 1-5, due YYYY-MM-DD, right, wrong, last}}   // {coverId: {v: 1|-1, topic, channel, at}}
+    review: store("tenfold.review") || {},
+    activity: store("tenfold.activity") || {},   // {YYYY-MM-DD: {cards, quiz}}   // {cardId: {box 1-5, due YYYY-MM-DD, right, wrong, last}}   // {coverId: {v: 1|-1, topic, channel, at}}
     saveTaste: null,      // function that syncs taste to the page database, when this view can
     account: null,        // optional sign-in and sync (iPhone app): {user, profile, status, signIn, signUp, signOut, saveProfile, changed}
   };
   function changed(what) { if (S.account && S.account.changed) S.account.changed(what); }
+
+  // ---------- daily goal and streak ----------
+  function todayKey() { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function dayKey(offset) { const d = new Date(); d.setDate(d.getDate() - offset); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function goal() { return (S.account && S.account.profile && S.account.profile.daily_goal) || store("tenfold.goal") || 10; }
+  function done(k) { const a = S.activity[k]; return a ? (a.cards || 0) + (a.quiz || 0) : 0; }
+  function streak() {
+    let n = 0, i = done(todayKey()) >= goal() ? 0 : 1;   // today counts once met, otherwise start from yesterday
+    for (; i < 400; i++) { if (done(dayKey(i)) >= goal()) n++; else break; }
+    return n;
+  }
+  function bump(kind) {
+    const k = todayKey(), a = S.activity[k] || { cards: 0, quiz: 0 };
+    const before = (a.cards || 0) + (a.quiz || 0);
+    a[kind] = (a[kind] || 0) + 1; S.activity[k] = a;
+    const keys = Object.keys(S.activity).sort(); while (keys.length > 120) delete S.activity[keys.shift()];
+    store("tenfold.activity", S.activity); changed("activity");
+    if (before < goal() && before + 1 >= goal()) toast("Daily goal reached! " + streak() + "-day streak");
+    paintGoal();
+  }
+  function paintGoal() {
+    const r = $("goalring"); if (!r) return;
+    const n = done(todayKey()), g = goal();
+    r.style.setProperty("--p", Math.min(100, Math.round(n / g * 100)));
+    r.classList.toggle("met", n >= g);
+    $("goaltext").textContent = n >= g ? "\u2713" : n + "/" + g;
+    r.setAttribute("aria-label", "Daily goal: " + n + " of " + g + " today. " + streak() + "-day streak.");
+  }
 
   // ---------- taste: what you like ----------
   function tasteScores(votes) {
@@ -514,7 +555,7 @@ main { flex: 1; min-height: 0; position: relative; }
       es.forEach(e => {
         if (e.isIntersecting && e.intersectionRatio > 0.6) {
           cur = +e.target.dataset.i; const s = slides[cur];
-          if (s && s.id && !S.seen.has(s.id)) { S.seen.add(s.id); store("tenfold.seen", [...S.seen].slice(-3000)); changed("seen"); }
+          if (s && s.id && !S.seen.has(s.id)) { S.seen.add(s.id); store("tenfold.seen", [...S.seen].slice(-3000)); changed("seen"); bump("cards"); }
           const day = currentDay(); if (day) store("tenfold.pos." + day.date, cur);
           paintRail();
         }
@@ -751,7 +792,7 @@ main { flex: 1; min-height: 0; position: relative; }
     r.due = addDays(GAPS[r.box - 1]);
     if (ok) r.right = (r.right || 0) + 1; else r.wrong = (r.wrong || 0) + 1;
     r.last = ymd(new Date());
-    S.review[id] = r; store("tenfold.review", S.review); changed("review");
+    S.review[id] = r; store("tenfold.review", S.review); changed("review"); bump("quiz");
   }
   let Q = null;   // current session {qs, i, score, answered}
   async function renderReview() {
@@ -818,6 +859,7 @@ main { flex: 1; min-height: 0; position: relative; }
       h("div", { class: "quiz", style: "--hue:" + hue(c.topic) }, h("p", { class: "ask" }, q.ask), h("p", { class: "q" }, q.prompt), opts, note, next),
       h("button", { class: "btn", style: "margin-top:10px", onclick: () => { Q = null; renderReview(); } }, "Stop"));
   }
+  $("goalring").onclick = () => setView("profile");
   $("profilebtn").onclick = () => setView(S.view === "profile" ? "today" : "profile");
 
   // ---------- profile and sign in ----------
@@ -831,8 +873,17 @@ main { flex: 1; min-height: 0; position: relative; }
     const finished = days.reduce((a, d) => a + d.topics.filter(t => topicSeen(d, t)).length, 0);
     const today = S.days[0] && Array.isArray(S.days[0].topics) ? S.days[0] : null;
     const todayCards = today ? today.topics.reduce((a, t) => a + topicIds(today, t).filter(id => S.seen.has(id)).length, 0) : 0;
-    const goal = (A && A.profile && A.profile.daily_goal) || 10;
-    root.append(h("p", { class: "lede" }, "Cards seen today: " + todayCards + " of your goal of " + goal + ". Topics finished overall: " + finished + ". Cards stashed: " + S.stash.items.length + "."));
+    const g = goal(), tdone = done(todayKey());
+    const last14 = Array.from({ length: 14 }, (_, i) => dayKey(13 - i));
+    const maxv = Math.max(g, ...last14.map(done));
+    root.append(h("p", { class: "lede" }, tdone >= g ? "Goal met today. Nice work." : (g - tdone) + " more to hit today's goal of " + g + ". Each new card you see and each quiz answer counts."),
+      h("div", { class: "stats3" }, h("div", null, h("b", null, tdone + "/" + g), h("span", null, "today")), h("div", null, h("b", null, String(streak())), h("span", null, "day streak")), h("div", null, h("b", null, String(finished)), h("span", null, "topics finished"))),
+      h("div", { class: "week", "aria-label": "Last 14 days" }, last14.map(k => { const v = done(k); return h("i", { class: v >= g ? "met" : v ? "part" : "", style: "height:" + Math.max(6, Math.round(v / maxv * 100)) + "%", title: k + ": " + v }); })),
+      h("div", { class: "weeklbl", "aria-hidden": "true" }, last14.map((k, i) => h("span", null, i === 13 ? "T" : ["S", "M", "T", "W", "T", "F", "S"][new Date(k + "T12:00:00").getDay()]))));
+    if (!A || !A.user) {
+      const sel = h("select", { "aria-label": "Daily goal", onchange: () => { store("tenfold.goal", +sel.value); paintGoal(); renderProfile(); } }, [5, 10, 15, 20, 30, 50].map(n => h("option", { value: String(n), selected: n === g ? true : null }, n + " a day")));
+      root.append(h("div", { class: "acct" }, h("label", null, "Daily goal (cards seen plus quiz answers)", sel)));
+    }
     if (!A) {
       root.append(h("div", { class: "acct" }, h("p", { style: "margin:0" }, "On claude.ai you're already signed in with your claude.ai account, and your stashes are saved there. Sign in inside the SmartScroller iPhone app to sync your stashes, seen cards and likes between your devices.")));
       return;
@@ -857,10 +908,10 @@ main { flex: 1; min-height: 0; position: relative; }
     }
     const P = A.profile || {};
     const name = h("input", { value: P.display_name || "", maxlength: "60", autocomplete: "nickname" });
-    const goalSel = h("select", null, [5, 10, 15, 20, 30, 50].map(n => h("option", { value: String(n), selected: n === (P.daily_goal || 10) ? true : null }, n + " cards a day")));
+    const goalSel = h("select", null, [5, 10, 15, 20, 30, 50].map(n => h("option", { value: String(n), selected: n === (P.daily_goal || 10) ? true : null }, n + " a day (cards plus quiz answers)")));
     const chosen = new Set(P.interests || []);
     const picks = h("div", { class: "picks" }, prefsPool().map(t => h("button", { type: "button", style: "--hue:" + hue(t), "aria-pressed": chosen.has(t) ? "true" : "false", onclick: (e) => { chosen.has(t) ? chosen.delete(t) : chosen.add(t); e.currentTarget.setAttribute("aria-pressed", chosen.has(t) ? "true" : "false"); } }, t)));
-    root.append(h("form", { class: "acct", onsubmit: async (e) => { e.preventDefault(); const r = await A.saveProfile({ display_name: name.value.trim(), daily_goal: +goalSel.value, interests: [...chosen] }); authErr = r && r.error ? r.error : ""; if (!authErr) toast("Profile saved"); renderProfile(); } },
+    root.append(h("form", { class: "acct", onsubmit: async (e) => { e.preventDefault(); const r = await A.saveProfile({ display_name: name.value.trim(), daily_goal: +goalSel.value, interests: [...chosen] }); authErr = r && r.error ? r.error : ""; paintGoal(); if (!authErr) toast("Profile saved"); renderProfile(); } },
       h("div", { class: "row", style: "justify-content:space-between" }, h("strong", null, A.user.email || "Signed in"), h("span", { class: "resultcount" }, A.status || "")),
       h("label", null, "Your name", name), h("label", null, "Daily goal", goalSel),
       h("label", null, "Interests"), picks,
@@ -1035,7 +1086,7 @@ main { flex: 1; min-height: 0; position: relative; }
   // ---------- boot ----------
   const localStash = store("tenfold.app.stash");
   if (localStash && Array.isArray(localStash.items)) S.stash = localStash;
-  renderFeed();
+  renderFeed(); paintGoal();
   status("");
 
   const ARTIFACT_URL = "https://claude.ai/artifact/CnHRKiHqRSBUT7MXVTp8JH";
@@ -1134,16 +1185,20 @@ main { flex: 1; min-height: 0; position: relative; }
     };
     function setStatus(t) { A.status = t; if (S.view === "profile") { const el = document.querySelector("#profile .acct .resultcount"); if (el) el.textContent = t; } }
     function syncErr(e) { return e instanceof TypeError ? "Not synced yet: offline" : "Not synced: " + (e && e.message || "error"); }
-        let pushTimer = null, pulling = false, hasReview = true;
+        let pushTimer = null, pulling = false; const opt = { review: true, activity: true };
     async function push() {
       if (!A.user) return;
       try {
         const row = { user_id: A.user.id, stash: S.stash, seen: [...S.seen].slice(-3000), taste: S.taste, updated_at: new Date().toISOString() };
-        if (hasReview) row.review = S.review;
-        try { await rest("user_state", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(row) }); }
-        catch (e) {
-          if (hasReview && (e.code === "PGRST204" || /review/i.test(e.message))) { hasReview = false; delete row.review; await rest("user_state", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(row) }); }
-          else throw e;
+        if (opt.review) row.review = S.review;
+        if (opt.activity) row.activity = S.activity;
+        for (let tries = 0; tries < 3; tries++) {
+          try { await rest("user_state", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(row) }); break; }
+          catch (e) {
+            const col = ["review", "activity"].find(c => opt[c] && new RegExp("'" + c + "'|\\b" + c + "\\b", "i").test(e.message));
+            if (e.code === "PGRST204" && col) { opt[col] = false; delete row[col]; continue; }
+            throw e;
+          }
         }
         setStatus("Synced " + new Date().toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }));
       } catch (e) { setStatus(syncErr(e)); }
@@ -1159,7 +1214,10 @@ main { flex: 1; min-height: 0; position: relative; }
         if (remote) {
           (remote.seen || []).forEach(id => S.seen.add(id)); store("tenfold.seen", [...S.seen].slice(-3000));
           S.taste = { ...(remote.taste || {}), ...S.taste }; store("tenfold.taste", S.taste);
-          if (!("review" in remote)) hasReview = false;
+          if (!("review" in remote)) opt.review = false;
+          if (!("activity" in remote)) opt.activity = false;
+          Object.entries(remote.activity || {}).forEach(([k, a]) => { const m = S.activity[k] || {}; S.activity[k] = { cards: Math.max(m.cards || 0, (a && a.cards) || 0), quiz: Math.max(m.quiz || 0, (a && a.quiz) || 0) }; });
+          store("tenfold.activity", S.activity);
           Object.entries(remote.review || {}).forEach(([k, r]) => { const mine = S.review[k]; if (!mine || (r && (r.last || "") > (mine.last || ""))) S.review[k] = r; });
           store("tenfold.review", S.review);
           const rs = remote.stash || {}; const ids = new Set((rs.items || []).map(x => x.cardId));
@@ -1170,7 +1228,7 @@ main { flex: 1; min-height: 0; position: relative; }
         }
         pulling = false;
         await push();
-        paintStashButtons(); paintTaste();
+        paintStashButtons(); paintTaste(); paintGoal();
         if (S.view === "today") renderFeed(); else setView(S.view);
       } catch (e) { pulling = false; if (A.user) setStatus(syncErr(e)); }
     }

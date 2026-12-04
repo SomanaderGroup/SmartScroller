@@ -1085,7 +1085,7 @@ main { flex: 1; min-height: 0; position: relative; }
             authErr = ""; root.querySelector(".acct").replaceChildren(h("p", { style: "margin:0" }, "Thanks, you're on the waitlist as " + wl.value.trim() + ". You'll hear when a spot opens up."));
           } },
           h("p", { style: "margin:0;font-weight:600" }, "We're full for now"),
-          h("p", { style: "margin:0" }, "SmartScroller is open to its first " + (cap.cap || 100) + " members while it's being tested. Leave your email to join the waitlist."),
+          h("p", { style: "margin:0" }, "SmartScroller is open to its first " + (cap.cap || 50) + " members while it's being tested. Leave your email to join the waitlist."),
           h("label", null, "Email", wl), authErr ? h("p", { class: "err", role: "alert" }, authErr) : null,
           h("div", { class: "row" }, go, h("button", { class: "btn", type: "button", onclick: () => { authMode = "in"; authErr = ""; renderProfile(); } }, "I already have an account"))));
         return;

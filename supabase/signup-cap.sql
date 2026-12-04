@@ -1,7 +1,7 @@
--- SmartScroller: cap accounts at 100 and keep a waitlist. Safe to run more than once.
+-- SmartScroller: cap accounts at 50 and keep a waitlist. Safe to run more than once.
 -- To change the cap later, edit the number in signup_cap() and run this again.
 
-create or replace function public.signup_cap() returns int language sql immutable as $$ select 100 $$;
+create or replace function public.signup_cap() returns int language sql immutable as $$ select 50 $$;
 
 -- 1. Block new accounts once the cap is reached (existing accounts are untouched)
 create or replace function public.enforce_signup_cap()

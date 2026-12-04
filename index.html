@@ -310,6 +310,7 @@ main { flex: 1; min-height: 0; position: relative; }
           h("div", { class: "topicbig" }, t.topic),
           h("h2", null, v.title || "Untitled video"),
           h("div", { class: "who" }, [v.speaker, v.channel].filter(Boolean).join(" · ") + (v.minutes ? " · " + v.minutes + " min" : "")),
+          v.book && v.book.title ? h("div", { class: "who" }, "Summary of " + v.book.title + (v.book.author ? " by " + v.book.author : "")) : null,
           url ? h("a", { class: "watch", href: url, target: "_blank", rel: "noopener" }, h("span", { html: ICON.play }), "Watch on YouTube") : null,
           h("div", { class: "hint" }, cards.length + " idea cards · swipe up")),
         h("div", { class: "actions" }, h("span", { class: "count" }, "1 / " + total)));

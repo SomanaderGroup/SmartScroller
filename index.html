@@ -216,6 +216,19 @@ main { flex: 1; min-height: 0; position: relative; }
 .newstash input { flex: 1; min-width: 0; font: inherit; font-size: .9rem; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
 
 .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--surface); padding: 9px 14px; border-radius: 10px; font-size: .85rem; z-index: 30; }
+.player { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.92); display: flex; flex-direction: column; justify-content: center; padding: calc(12px + env(safe-area-inset-top, 0px)) 0 calc(12px + env(safe-area-inset-bottom, 0px)); }
+.player .frame { width: 100%; max-width: 960px; margin: 0 auto; aspect-ratio: 16 / 9; background: #000; }
+.player .frame > * { width: 100%; height: 100%; border: 0; display: block; }
+.player .bar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; color: #fff; max-width: 960px; margin: 0 auto; width: 100%; box-sizing: border-box; }
+.player .bar .t { flex: 1; min-width: 0; font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.player .bar button, .player .bar a { border: 0; border-radius: 999px; background: #fff; color: #111; padding: 7px 14px; font-weight: 600; font-size: .82rem; text-decoration: none; flex: none; }
+.player .msg { color: #fff; text-align: center; padding: 24px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.vprog { height: 4px; border-radius: 99px; background: var(--raised); overflow: hidden; margin-top: 2px; }
+.vprog i { display: block; height: 100%; background: var(--accent); }
+.listenbar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 30; display: flex; align-items: center; gap: 10px; background: var(--ink); color: var(--surface); border-radius: 999px; padding: 8px 10px 8px 16px; box-shadow: var(--shadow); max-width: calc(100% - 32px); font-size: .85rem; }
+.listenbar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.listenbar button { border: 0; border-radius: 999px; background: var(--surface); color: var(--ink); padding: 6px 12px; font-weight: 600; font-size: .8rem; display: inline-flex; gap: 6px; align-items: center; flex: none; }
+.listenbar svg, .btn svg { width: 14px; height: 14px; }
 .goalring { --p: 0; flex: none; width: 38px; height: 38px; border-radius: 50%; border: 0; padding: 3px; background: conic-gradient(var(--accent) calc(var(--p) * 1%), var(--raised) 0); display: grid; place-items: center; }
 .goalring span { width: 100%; height: 100%; border-radius: 50%; background: var(--bg); display: grid; place-items: center; font-family: var(--f-mono); font-size: .68rem; color: var(--ink); }
 .goalring.met { background: conic-gradient(hsl(145 55% 42%) 100%, transparent 0); }
@@ -292,6 +305,8 @@ main { flex: 1; min-height: 0; position: relative; }
     bookmarkOn: '<svg viewBox="0 0 16 16" fill="currentColor" stroke="currentColor" stroke-width="1.8"><path d="M4 2h8v12l-4-3-4 3z"/></svg>',
     play: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9-5.5z"/></svg>',
     check: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6.5l2.5 2.5L10 3.5"/></svg>',
+    speaker: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2.5 6h2.5l3.5-3v10l-3.5-3H2.5z"/><path d="M11 5.5a3.5 3.5 0 010 5M12.8 3.6a6 6 0 010 8.8"/></svg>',
+    stop: '<svg viewBox="0 0 16 16" fill="currentColor"><rect x="4" y="4" width="8" height="8" rx="1.5"/></svg>',
     up: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 3v10M3.5 7.5L8 3l4.5 4.5"/></svg>',
     down: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 13V3M3.5 8.5L8 13l4.5-4.5"/></svg>'
   };
@@ -334,7 +349,9 @@ main { flex: 1; min-height: 0; position: relative; }
     seen: new Set(store("tenfold.seen") || []),
     taste: store("tenfold.taste") || {},
     review: store("tenfold.review") || {},
-    activity: store("tenfold.activity") || {},   // {YYYY-MM-DD: {cards, quiz}}   // {cardId: {box 1-5, due YYYY-MM-DD, right, wrong, last}}   // {coverId: {v: 1|-1, topic, channel, at}}
+    activity: store("tenfold.activity") || {},
+    watch: store("tenfold.watch") || {},   // {videoId: {t seconds, d duration, pct 0-100, done, at}}
+    embed: false,         // true where the in-app YouTube player can run (iPhone app)   // {YYYY-MM-DD: {cards, quiz}}   // {cardId: {box 1-5, due YYYY-MM-DD, right, wrong, last}}   // {coverId: {v: 1|-1, topic, channel, at}}
     saveTaste: null,      // function that syncs taste to the page database, when this view can
     account: null,        // optional sign-in and sync (iPhone app): {user, profile, status, signIn, signUp, signOut, saveProfile, changed}
   };
@@ -386,6 +403,63 @@ main { flex: 1; min-height: 0; position: relative; }
     paintTaste();
     toast(!S.taste[id] ? "Cleared" : v > 0 ? "Noted. You'll see more like " + t.topic : "Noted. You'll see less of " + t.topic);
   }
+  // ---------- listen: read cards aloud with the device's own voice ----------
+  const SPEECH = typeof window.speechSynthesis !== "undefined" && typeof window.SpeechSynthesisUtterance !== "undefined";
+  let L = null;   // {queue: [{text, slide}], i, label}
+  function pickVoice() {
+    const vs = window.speechSynthesis.getVoices() || [];
+    const pref = store("tenfold.voice");
+    return vs.find(v => v.name === pref) || vs.find(v => /en-AU/i.test(v.lang)) || vs.find(v => /en-GB/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
+  }
+  function textOf(t, c) {
+    if (!c) { const v = t.video || {}, src = t.source || {}; return t.topic + ". " + (v.title || src.title || "") + (v.speaker ? ", by " + v.speaker : src.author ? ", by " + src.author : "") + "."; }
+    if (c.kind === "quote") return "Quote. " + c.body + (c.attribution ? " That's " + c.attribution + "." : "");
+    return (c.kind === "try" ? "Try this. " : c.kind === "stat" ? "Evidence. " : "") + (c.title ? c.title + ". " : "") + c.body;
+  }
+  function listenTopic(day, ti, fromCard) {
+    if (!SPEECH) { toast("This browser can't read aloud"); return; }
+    const t = day.topics[ti]; if (!t) return;
+    const q = [];
+    if (fromCard == null) q.push({ text: textOf(t, null), id: coverId(day, t) });
+    (t.cards || []).forEach((c, ci) => { if (fromCard == null || ci >= fromCard) q.push({ text: textOf(t, c), id: cardId(day, t, ci) }); });
+    // carry on into the next topics of the day
+    day.topics.slice(ti + 1).forEach(t2 => { q.push({ text: textOf(t2, null), id: coverId(day, t2) }); (t2.cards || []).forEach((c, ci) => q.push({ text: textOf(t2, c), id: cardId(day, t2, ci) })); });
+    stopListening(true);
+    L = { queue: q, i: 0, date: day.date }; speakNext(); paintListen();
+  }
+  function speakNext() {
+    if (!L) return;
+    if (L.i >= L.queue.length) { stopListening(); toast("That's the end of the day's cards"); return; }
+    const item = L.queue[L.i];
+    if (S.view === "today" && S.dayId === L.date) { const k = slides.findIndex(s => s.id === item.id); if (k >= 0) slides[k].el.scrollIntoView({ block: "start" }); }
+    const u = new SpeechSynthesisUtterance(item.text);
+    const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-AU";
+    u.rate = +(store("tenfold.rate") || 1);
+    const mine = L;
+    u.onend = () => { if (L === mine) { L.i++; setTimeout(speakNext, 350); } };
+    u.onerror = (e) => { if (L === mine && e.error !== "interrupted" && e.error !== "canceled") { L.i++; setTimeout(speakNext, 200); } };
+    window.speechSynthesis.speak(u);
+    paintListen();
+  }
+  function stopListening(silent) {
+    const was = !!L; L = null;
+    if (SPEECH) window.speechSynthesis.cancel();
+    paintListen();
+    if (was && !silent) {}
+  }
+  function paintListen() {
+    document.querySelectorAll(".listenbar").forEach(x => x.remove());
+    if (!L) return;
+    const item = L.queue[Math.min(L.i, L.queue.length - 1)];
+    const rate = +(store("tenfold.rate") || 1);
+    document.body.append(h("div", { class: "listenbar", role: "status" },
+      h("span", null, "Listening · " + (L.i + 1) + " of " + L.queue.length),
+      h("button", { "aria-label": "Change speed", onclick: () => { const rs = [0.9, 1, 1.15, 1.3]; const nx = rs[(rs.indexOf(rate) + 1) % rs.length] || 1; store("tenfold.rate", nx); toast("Speed " + nx + "x, from the next card"); paintListen(); } }, rate + "x"),
+      h("button", { "aria-label": "Skip to next card", onclick: () => { if (!L) return; window.speechSynthesis.cancel(); L.i++; setTimeout(speakNext, 150); } }, "Skip"),
+      h("button", { "aria-label": "Stop listening", onclick: () => stopListening() }, h("span", { html: ICON.stop }), "Stop")));
+  }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && L && /iPhone|iPad/.test(navigator.userAgent)) {} });
+
   function paintTaste() {
     document.querySelectorAll("[data-vote]").forEach(b => {
       const x = S.taste[b.dataset.cover]; b.setAttribute("aria-pressed", x && x.v === +b.dataset.vote ? "true" : "false");
@@ -399,7 +473,8 @@ main { flex: 1; min-height: 0; position: relative; }
   function cardId(day, t, i) { return day.date + "_" + slug(t.topic) + "_" + i; }
   function coverId(day, t) { return day.date + "_" + slug(t.topic) + "_cover"; }
   function topicIds(day, t) { return [coverId(day, t), ...(Array.isArray(t.cards) ? t.cards : []).map((c, i) => cardId(day, t, i))]; }
-  function topicSeen(day, t) { return topicIds(day, t).every(id => S.seen.has(id)); }
+  function videoDone(t) { const w = t && t.video && S.watch[t.video.id]; return !!(w && w.done); }
+  function topicSeen(day, t) { return videoDone(t) || topicIds(day, t).every(id => S.seen.has(id)); }
   function dayProgress(day) {
     if (!Array.isArray(day.topics)) return null;
     let seen = 0; day.topics.forEach(t => { if (topicSeen(day, t)) seen++; });
@@ -428,58 +503,167 @@ main { flex: 1; min-height: 0; position: relative; }
     }
     const seenBefore = new Set(S.seen);
     const latest = isLatest(day);
-    const topics = day.topics;
-    topics.forEach((t, ti) => {
+    const entries = day.topics.map(t => ({ t, d: day, back: false }));
+    if (latest && !day.made) comebacks(day).forEach(x => entries.push(x));
+    const topics = entries;
+    entries.forEach(({ t, d: td, back }, ti) => {
       const hu = hue(t.topic), v = t.video || {}, src = t.source || {}, url = ytUrl(v.id) || srcUrl(src.url), cards = Array.isArray(t.cards) ? t.cards : [];
       const isVideo = !!ytUrl(v.id);
       const total = cards.length + 1;
       const chip = h("button", { class: "chip", style: "--hue:" + hu, onclick: () => goTo(slides.findIndex(s => s.topicIndex === ti)) },
-        h("span", { class: "dot" }, String(ti + 1)), t.topic);
-      chip.dataset.topic = ti; rail.append(chip);
+        h("span", { class: "dot" }, back ? "\u21ba" : String(ti + 1)), t.topic);
+      chip.dataset.topic = ti; if (v.id) chip.dataset.vid = v.id; rail.append(chip);
 
       // cover
-      const cid = coverId(day, t);
+      const cid = coverId(td, t);
       const cover = h("article", { class: "card cover" + (seenBefore.has(cid) ? " seen" : ""), style: "--hue:" + hu },
-        h("div", { class: "meta" }, h("span", { class: "topic" }, day.made ? "Your creation" : (ti + 1) + " / " + topics.length), seenBefore.has(cid) ? seenMark() : null, h("span", { class: "kind" }, isVideo ? (latest ? "Today's video" : "Video") : (src.kind || "Source"))),
+        h("div", { class: "meta" }, h("span", { class: "topic" }, day.made ? "Your creation" : back ? "Back for another go" : (ti + 1) + " / " + day.topics.length), seenBefore.has(cid) ? seenMark() : null, h("span", { class: "kind" }, back ? "From " + niceDate(td.date) : isVideo ? (latest ? "Today's video" : "Video") : (src.kind || "Source"))),
         h("div", { class: "body" },
           h("div", { class: "topicbig" }, t.topic),
           h("h2", null, isVideo ? (v.title || "Untitled video") : (src.title || v.title || t.topic)),
           isVideo ? h("div", { class: "who" }, [v.speaker, v.channel].filter(Boolean).join(" · ") + (v.minutes ? " · " + v.minutes + " min" : ""))
                   : (src.author || src.site ? h("div", { class: "who" }, [src.author, src.site].filter(Boolean).join(" · ")) : null),
           v.book && v.book.title ? h("div", { class: "who" }, "Summary of " + v.book.title + (v.book.author ? " by " + v.book.author : "")) : null,
+          isVideo && S.embed ? h("button", { class: "watch", onclick: () => openPlayer(t) }, h("span", { html: ICON.play }), watchLabel(v.id)) :
           url ? h("a", { class: "watch", href: url, target: "_blank", rel: "noopener" }, h("span", { html: ICON.play }), isVideo ? "Watch on YouTube" : "Open the source") : null,
-          h("div", { class: "hint" }, cards.length + " idea cards · swipe up")),
+          isVideo && S.watch[v.id] && S.watch[v.id].pct ? h("div", { class: "vprog", "aria-label": "Watched " + S.watch[v.id].pct + "%" }, h("i", { style: "width:" + Math.min(100, S.watch[v.id].pct) + "%" })) : null,
+          h("div", { class: "hint" }, back ? "You didn't finish this one " + niceDate(td.date) + ". " + cards.length + " idea cards · swipe up" : cards.length + " idea cards · swipe up")),
         h("div", { class: "actions" }, h("span", { class: "count" }, "1 / " + total),
+          SPEECH ? h("button", { class: "btn", "aria-label": "Listen to this topic", onclick: () => listenTopic(td, td.topics.indexOf(t)) }, h("span", { html: ICON.speaker }), "Listen") : null,
           day.made ? null : h("span", { class: "taste" },
-            h("button", { class: "btn", "data-vote": "1", "data-cover": cid, "aria-label": "More like this", onclick: () => vote(day, t, 1) }, h("span", { html: ICON.up }), "More"),
-            h("button", { class: "btn", "data-vote": "-1", "data-cover": cid, "aria-label": "Less like this", onclick: () => vote(day, t, -1) }, h("span", { html: ICON.down }), "Less"))));
+            h("button", { class: "btn", "data-vote": "1", "data-cover": cid, "aria-label": "More like this", onclick: () => vote(td, t, 1) }, h("span", { html: ICON.up }), "More"),
+            h("button", { class: "btn", "data-vote": "-1", "data-cover": cid, "aria-label": "Less like this", onclick: () => vote(td, t, -1) }, h("span", { html: ICON.down }), "Less"))));
       pushSlide(cover, { topicIndex: ti, id: cid });
 
       cards.forEach((c, ci) => {
-        const id = cardId(day, t, ci);
+        const id = cardId(td, t, ci);
         const kind = KIND_LABEL[c.kind] ? c.kind : "idea";
         const bodyKids = kind === "quote"
           ? [h("p", null, c.body || ""), c.attribution ? h("div", { class: "attr" }, "— " + c.attribution) : null, c.title ? h("div", { class: "src" }, c.title) : null]
           : [h("h2", null, c.title || ""), h("p", null, c.body || "")];
         const stashBtn = h("button", { class: "btn", "aria-label": "Stash this card" });
         stashBtn.dataset.card = id;
-        stashBtn.addEventListener("click", () => openStashSheet(snapshot(day, t, c, id)));
+        stashBtn.addEventListener("click", () => openStashSheet(snapshot(td, t, c, id)));
         const was = seenBefore.has(id);
         const card = h("article", { class: "card " + kind + (was ? " seen" : ""), style: "--hue:" + hu },
           h("div", { class: "meta" }, h("span", { class: "topic" }, t.topic), was ? seenMark() : null, h("span", { class: "kind" }, KIND_LABEL[kind])),
           h("div", { class: "body" }, ...bodyKids),
           h("div", { class: "actions" },
             h("span", { class: "count" }, (ci + 2) + " / " + total),
+            SPEECH ? h("button", { class: "btn", "aria-label": "Listen from this card", onclick: () => listenTopic(td, td.topics.indexOf(t), ci) }, h("span", { html: ICON.speaker })) : null,
+            isVideo && S.embed ? h("button", { class: "btn", "aria-label": "Watch the video", onclick: () => openPlayer(t) }, h("span", { html: ICON.play }), "Video") :
             url ? h("a", { class: "btn", href: url, target: "_blank", rel: "noopener", "aria-label": isVideo ? "Watch the video on YouTube" : "Open the source" }, h("span", { html: ICON.play }), isVideo ? "Video" : "Source") : null,
             stashBtn));
         pushSlide(card, { topicIndex: ti, id });
       });
     });
-    pushSlide(endCard(day), { topicIndex: topics.length - 1, id: null, end: true });
+    pushSlide(endCard(day), { topicIndex: entries.length - 1, id: null, end: true });
     paintStashButtons(); paintTaste(); paintRail(); observe();
     if (applyJump()) return;
     const resume = store("tenfold.pos." + day.date);
     if (resume && resume > 0 && resume < slides.length) requestAnimationFrame(() => slides[resume].el.scrollIntoView({ behavior: "instant", block: "start" }));
+  }
+  // ---------- in-app video player (YouTube IFrame Player API) ----------
+  function fmtTime(x) { x = Math.floor(x || 0); return Math.floor(x / 60) + ":" + String(x % 60).padStart(2, "0"); }
+  function watchLabel(id) {
+    const w = S.watch[id];
+    if (w && w.done) return "Watched \u00b7 play again";
+    if (w && w.t > 15) return "Resume at " + fmtTime(w.t);
+    return "Watch video";
+  }
+  let ytReady = null;
+  function loadYT() {
+    if (window.YT && window.YT.Player) return Promise.resolve();
+    if (ytReady) return ytReady;
+    ytReady = new Promise((res, rej) => {
+      const prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => { if (prev) try { prev(); } catch (e) {} res(); };
+      const sc = document.createElement("script"); sc.src = "https://www.youtube.com/iframe_api"; sc.async = true;
+      sc.onerror = () => { ytReady = null; rej(new Error("load")); };
+      document.head.append(sc);
+      setTimeout(() => rej(new Error("timeout")), 12000);
+    });
+    return ytReady;
+  }
+  function saveWatch(id, t, d) {
+    if (!id || !d) return;
+    const w = S.watch[id] || {};
+    const pct = Math.round(t / d * 100);
+    w.t = Math.round(t); w.d = Math.round(d); w.pct = Math.max(w.pct || 0, pct); w.at = new Date().toISOString();
+    const was = !!w.done;
+    if (pct >= 90) w.done = true;
+    S.watch[id] = w; store("tenfold.watch", S.watch); changed("watch");
+    if (!was && w.done) toast("Marked as watched");
+  }
+  function openPlayer(t) {
+    const v = t.video || {}, id = v.id, url = ytUrl(id);
+    if (!url) return;
+    stopListening(true);
+    let player = null, timer = null;
+    const frame = h("div", { class: "frame" }, h("div", { id: "ytslot" }));
+    const close = () => {
+      clearInterval(timer);
+      try { if (player && player.getDuration) saveWatch(id, player.getCurrentTime(), player.getDuration()); } catch (e) {}
+      try { if (player && player.destroy) player.destroy(); } catch (e) {}
+      wrap.remove(); document.removeEventListener("keydown", onKey);
+      if (S.view === "today") { const keep = cur; renderFeed(); goTo(keep); }
+    };
+    const onKey = (e) => { if (e.key === "Escape") close(); };
+    const fallback = (why) => {
+      frame.replaceChildren(h("div", { class: "msg" }, h("p", { style: "margin:0" }, why),
+        h("a", { class: "btn primary", href: url, target: "_blank", rel: "noopener", onclick: () => { const w = S.watch[id] || {}; w.opened = true; S.watch[id] = w; store("tenfold.watch", S.watch); } }, "Open on YouTube")));
+    };
+    const wrap = h("div", { class: "player", role: "dialog", "aria-modal": "true", "aria-label": "Video player" },
+      h("div", { class: "bar" }, h("span", { class: "t" }, v.title || t.topic), h("button", { onclick: close }, "Done")),
+      frame,
+      h("div", { class: "bar" }, h("span", { class: "t", id: "ytprog", style: "opacity:.75;font-size:.8rem" }, [v.speaker, v.channel].filter(Boolean).join(" \u00b7 ")), h("a", { href: url, target: "_blank", rel: "noopener" }, "YouTube")));
+    document.body.append(wrap); document.addEventListener("keydown", onKey);
+    const w = S.watch[id];
+    const start = w && !w.done && w.t > 15 ? Math.max(0, w.t - 5) : 0;
+    loadYT().then(() => {
+      if (!wrap.isConnected) return;
+      player = new YT.Player("ytslot", {
+        videoId: id, host: "https://www.youtube-nocookie.com",
+        playerVars: { playsinline: 1, rel: 0, modestbranding: 1, start, autoplay: 1 },
+        events: {
+          onReady: (e) => { try { e.target.playVideo(); } catch (er) {} },
+          onError: (e) => fallback(e.data === 101 || e.data === 150 || e.data === 153 ? "The owner of this video doesn't allow it to play inside other apps." : "This video couldn't play here."),
+          onStateChange: (e) => {
+            if (e.data === 1) { clearInterval(timer); timer = setInterval(() => {
+              try { const ct = player.getCurrentTime(), d = player.getDuration(); saveWatch(id, ct, d);
+                const pr = $("ytprog"); if (pr) pr.textContent = fmtTime(ct) + " of " + fmtTime(d) + " \u00b7 " + Math.round(ct / d * 100) + "% watched"; } catch (er) {}
+            }, 3000); }
+            else { clearInterval(timer); try { if (e.data === 0) saveWatch(id, player.getDuration(), player.getDuration()); else if (player.getDuration) saveWatch(id, player.getCurrentTime(), player.getDuration()); } catch (er) {} }
+          }
+        }
+      });
+    }).catch(() => fallback("The video player couldn't load. Check your connection, or open it on YouTube."));
+  }
+
+  // videos you didn't finish come back after 14 days, up to 3 a day, until every card has been seen
+  const BACK_DAYS = 14, BACK_MAX = 3;
+  let backLoading = false;
+  function comebacks(today) {
+    const tk = todayKey(), cutoff = dayKey(BACK_DAYS);
+    const back = store("tenfold.back") || {};
+    const old = S.days.filter(d => d.date <= cutoff && d.date >= dayKey(120));
+    if (S.loadDay && !backLoading && old.some(d => !Array.isArray(d.topics))) {
+      backLoading = true;
+      Promise.all(old.filter(d => !Array.isArray(d.topics)).map(d => S.loadDay(d.date).catch(() => null))).then(() => { if (isLatest(currentDay()) && S.view === "today") { const keep = cur; renderFeed(); goTo(keep); } });
+    }
+    const out = [];
+    old.slice().sort((a, b) => a.date < b.date ? -1 : 1).forEach(d => {
+      if (!Array.isArray(d.topics)) return;
+      d.topics.forEach(t => {
+        if (out.length >= BACK_MAX || topicSeen(d, t)) return;
+        const id = coverId(d, t), last = back[id];
+        if (!last || last === tk || last <= cutoff) out.push({ t, d, back: true });
+      });
+    });
+    let dirty = false;
+    out.forEach(x => { const id = coverId(x.d, x.t); if (back[id] !== tk) { back[id] = tk; dirty = true; } });
+    if (dirty) store("tenfold.back", back);
+    return out;
   }
   function seenMark() { return h("span", { class: "seenmark", html: ICON.check + "<span>Seen</span>" }); }
   function endCard(day) {
@@ -568,7 +752,8 @@ main { flex: 1; min-height: 0; position: relative; }
     document.querySelectorAll("#rail .chip").forEach(chip => {
       const ti = +chip.dataset.topic;
       const mine = slides.filter(s => s.topicIndex === ti && s.id);
-      const done = mine.length && mine.every(s => S.seen.has(s.id));
+      const w = chip.dataset.vid && S.watch[chip.dataset.vid];
+      const done = (w && w.done) || (mine.length && mine.every(s => S.seen.has(s.id)));
       chip.classList.toggle("done", !!done);
       chip.setAttribute("aria-current", ti === curTopic ? "true" : "false");
       if (ti === curTopic && chip.scrollIntoView && S.view === "today") {
@@ -1089,6 +1274,7 @@ main { flex: 1; min-height: 0; position: relative; }
   renderFeed(); paintGoal();
   status("");
 
+  S.embed = true;
   const ARTIFACT_URL = "https://claude.ai/artifact/CnHRKiHqRSBUT7MXVTp8JH";
   async function getJSON(path) { const r = await fetch(path, { cache: "no-cache" }); if (!r.ok) throw new Error(r.status); return r.json(); }
   const dayCache = {};
@@ -1185,17 +1371,18 @@ main { flex: 1; min-height: 0; position: relative; }
     };
     function setStatus(t) { A.status = t; if (S.view === "profile") { const el = document.querySelector("#profile .acct .resultcount"); if (el) el.textContent = t; } }
     function syncErr(e) { return e instanceof TypeError ? "Not synced yet: offline" : "Not synced: " + (e && e.message || "error"); }
-        let pushTimer = null, pulling = false; const opt = { review: true, activity: true };
+        let pushTimer = null, pulling = false; const opt = { review: true, activity: true, watch: true };
     async function push() {
       if (!A.user) return;
       try {
         const row = { user_id: A.user.id, stash: S.stash, seen: [...S.seen].slice(-3000), taste: S.taste, updated_at: new Date().toISOString() };
         if (opt.review) row.review = S.review;
         if (opt.activity) row.activity = S.activity;
+        if (opt.watch) row.watch = S.watch;
         for (let tries = 0; tries < 3; tries++) {
           try { await rest("user_state", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(row) }); break; }
           catch (e) {
-            const col = ["review", "activity"].find(c => opt[c] && new RegExp("'" + c + "'|\\b" + c + "\\b", "i").test(e.message));
+            const col = ["review", "activity", "watch"].find(c => opt[c] && new RegExp("'" + c + "'|\\b" + c + "\\b", "i").test(e.message));
             if (e.code === "PGRST204" && col) { opt[col] = false; delete row[col]; continue; }
             throw e;
           }
@@ -1216,6 +1403,9 @@ main { flex: 1; min-height: 0; position: relative; }
           S.taste = { ...(remote.taste || {}), ...S.taste }; store("tenfold.taste", S.taste);
           if (!("review" in remote)) opt.review = false;
           if (!("activity" in remote)) opt.activity = false;
+          if (!("watch" in remote)) opt.watch = false;
+          Object.entries(remote.watch || {}).forEach(([k, w]) => { const m = S.watch[k]; if (!w) return; if (!m) S.watch[k] = w; else S.watch[k] = { ...((w.at || "") > (m.at || "") ? w : m), pct: Math.max(m.pct || 0, w.pct || 0), done: !!(m.done || w.done) }; });
+          store("tenfold.watch", S.watch);
           Object.entries(remote.activity || {}).forEach(([k, a]) => { const m = S.activity[k] || {}; S.activity[k] = { cards: Math.max(m.cards || 0, (a && a.cards) || 0), quiz: Math.max(m.quiz || 0, (a && a.quiz) || 0) }; });
           store("tenfold.activity", S.activity);
           Object.entries(remote.review || {}).forEach(([k, r]) => { const mine = S.review[k]; if (!mine || (r && (r.last || "") > (mine.last || ""))) S.review[k] = r; });

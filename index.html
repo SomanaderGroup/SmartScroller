@@ -729,10 +729,11 @@ main { flex: 1; min-height: 0; position: relative; }
     const goalSel = h("select", null, [5, 10, 15, 20, 30, 50].map(n => h("option", { value: String(n), selected: n === (P.daily_goal || 10) ? true : null }, n + " cards a day")));
     const chosen = new Set(P.interests || []);
     const picks = h("div", { class: "picks" }, prefsPool().map(t => h("button", { type: "button", style: "--hue:" + hue(t), "aria-pressed": chosen.has(t) ? "true" : "false", onclick: (e) => { chosen.has(t) ? chosen.delete(t) : chosen.add(t); e.currentTarget.setAttribute("aria-pressed", chosen.has(t) ? "true" : "false"); } }, t)));
-    root.append(h("form", { class: "acct", onsubmit: async (e) => { e.preventDefault(); const r = await A.saveProfile({ display_name: name.value.trim(), daily_goal: +goalSel.value, interests: [...chosen] }); toast(r && r.error ? r.error : "Profile saved"); renderProfile(); } },
+    root.append(h("form", { class: "acct", onsubmit: async (e) => { e.preventDefault(); const r = await A.saveProfile({ display_name: name.value.trim(), daily_goal: +goalSel.value, interests: [...chosen] }); authErr = r && r.error ? r.error : ""; if (!authErr) toast("Profile saved"); renderProfile(); } },
       h("div", { class: "row", style: "justify-content:space-between" }, h("strong", null, A.user.email || "Signed in"), h("span", { class: "resultcount" }, A.status || "")),
       h("label", null, "Your name", name), h("label", null, "Daily goal", goalSel),
       h("label", null, "Interests"), picks,
+      authErr ? h("p", { class: "err", role: "alert" }, authErr) : null,
       h("div", { class: "row" }, h("button", { class: "btn primary", type: "submit" }, "Save profile"), h("button", { class: "btn", type: "button", onclick: async () => { await A.signOut(); renderProfile(); } }, "Sign out"))));
   }
 
@@ -971,7 +972,7 @@ main { flex: 1; min-height: 0; position: relative; }
     async function rest(path, opts) {
       const t = await token(); if (!t) throw new Error("signed_out");
       const r = await fetch(SB_URL + "/rest/v1/" + path, { ...opts, headers: { apikey: SB_KEY, Authorization: "Bearer " + t, "Content-Type": "application/json", ...(opts && opts.headers || {}) } });
-      if (!r.ok) throw new Error("http_" + r.status);
+      if (!r.ok) { let j = null; try { j = await r.json(); } catch (e) {} const err = new Error((j && (j.message || j.hint)) || ("HTTP " + r.status)); err.status = r.status; err.code = j && j.code; throw err; }
       return r.status === 204 ? null : r.json().catch(() => null);
     }
     A.signUp = async (email, password) => {
@@ -993,8 +994,12 @@ main { flex: 1; min-height: 0; position: relative; }
       sess = null; store("tenfold.app.auth", null); A.user = null; A.profile = null; A.status = ""; toast("Signed out. Everything stays on this phone.");
     };
     A.saveProfile = async (p) => {
-      try { await rest("profiles?id=eq." + A.user.id, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ ...p, updated_at: new Date().toISOString() }) }); A.profile = { ...(A.profile || {}), ...p }; return {}; }
-      catch (e) { return { error: "Couldn't save your profile. Try again." }; }
+      try { await rest("profiles", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ id: A.user.id, ...p, updated_at: new Date().toISOString() }) }); A.profile = { ...(A.profile || {}), ...p }; return {}; }
+      catch (e) {
+        if (e.message === "signed_out") return { error: "You've been signed out. Please sign in again." };
+        const missing = e.status === 404 || e.code === "42P01" || e.code === "PGRST205" || /does not exist|schema cache/i.test(e.message);
+        return { error: missing ? "Profile tables aren't set up yet (" + e.message + ")" : "Couldn't save your profile: " + e.message };
+      }
     };
     function setStatus(t) { A.status = t; if (S.view === "profile") { const el = document.querySelector("#profile .acct .resultcount"); if (el) el.textContent = t; } }
     let pushTimer = null, pulling = false;

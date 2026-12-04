@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SmartScroller">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#e7ebf0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e141b" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>SmartScroller</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,500&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: one-screen reader. Header + topic rail on top, a vertical snap feed of index cards below, sheets slide up from the bottom. */
+:root {
+  --bg: #e7ebf0;
+  --surface: #fbfcfd;
+  --raised: #f1f4f8;
+  --ink: #131d2a;
+  --muted: #5a6677;
+  --line: #d2d9e2;
+  --accent: #2b54e0;
+  --on-accent: #ffffff;
+  --chip-l: 40%;
+  --chip-bg-l: 92%;
+  --shadow: 0 1px 2px rgba(19,29,42,.06), 0 12px 32px -12px rgba(19,29,42,.22);
+  --f-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --f-read: "Literata", Georgia, "Times New Roman", serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e141b; --surface: #17202a; --raised: #1d2733; --ink: #e6ecf3; --muted: #93a0b2; --line: #273341;
+  --accent: #8aa4ff; --on-accent: #0e141b; --chip-l: 74%; --chip-bg-l: 20%;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 16px 40px -16px rgba(0,0,0,.7); color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0e141b; --surface: #17202a; --raised: #1d2733; --ink: #e6ecf3; --muted: #93a0b2; --line: #273341;
+  --accent: #8aa4ff; --on-accent: #0e141b; --chip-l: 74%; --chip-bg-l: 20%;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 16px 40px -16px rgba(0,0,0,.7); color-scheme: dark }
+
+html { box-sizing: border-box; height: 100%; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); background: var(--bg); -webkit-text-size-adjust: 100%; }
+body { height: 100%; margin: 0; font-size: 14px; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-display); overflow: hidden; }
+* { box-sizing: border-box; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+a { color: inherit; }
+
+.app { height: 100%; display: flex; flex-direction: column; }
+.gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+header.top { display: flex; align-items: center; gap: 12px; padding-block: 12px 8px; flex-wrap: wrap; }
+.brand { display: flex; align-items: baseline; gap: 8px; margin-right: auto; }
+.brand b { font-weight: 800; font-size: 1.35rem; letter-spacing: -.02em; }
+.brand .ten { font-family: var(--f-mono); font-size: .7rem; color: var(--accent); border: 1.5px solid var(--accent); border-radius: 4px; padding: 1px 5px; letter-spacing: .04em; }
+.datepick { font-family: var(--f-mono); font-size: .75rem; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; color: var(--ink); }
+nav.tabs { display: flex; gap: 2px; background: var(--raised); border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
+nav.tabs button { border: 0; background: transparent; padding: 6px 12px; border-radius: 7px; font-weight: 500; font-size: .85rem; color: var(--muted); }
+nav.tabs button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+
+.railwrap { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.railwrap .datepick { flex: none; margin-bottom: 6px; }
+.rail { flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; padding-block: 4px 10px; scrollbar-width: none; }
+.rail::-webkit-scrollbar { display: none; }
+.chip { --c: hsl(var(--hue) 62% var(--chip-l)); flex: none; display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 10px 5px 6px; font-size: .8rem; font-weight: 500; color: var(--muted); white-space: nowrap; }
+.chip .dot { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-family: var(--f-mono); font-size: .6rem; color: var(--c); background: hsl(var(--hue) 60% var(--chip-bg-l)); }
+.chip.done .dot { background: var(--c); color: var(--surface); }
+.chip[aria-current="true"] { color: var(--ink); border-color: var(--c); }
+
+main { flex: 1; min-height: 0; position: relative; }
+.view { position: absolute; inset: 0; }
+
+/* Feed */
+.feed { height: 100%; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; }
+.feed::-webkit-scrollbar { display: none; }
+.slide { height: 100%; scroll-snap-align: start; scroll-snap-stop: always; display: flex; align-items: center; justify-content: center; padding-block: 8px 20px; }
+.card { --c: hsl(var(--hue) 62% var(--chip-l)); width: 100%; max-width: 560px; height: min(100%, 620px); background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; padding: 22px 22px 16px; min-width: 0; position: relative; overflow: hidden; }
+.card::after { content: ""; position: absolute; right: -40px; top: -40px; width: 120px; height: 120px; border-radius: 50%; background: hsl(var(--hue) 60% var(--chip-bg-l)); opacity: .9; pointer-events: none; }
+.meta { display: flex; align-items: center; gap: 8px; font-family: var(--f-mono); font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); position: relative; z-index: 1; }
+.meta .topic { color: var(--c); font-weight: 500; }
+.meta .kind { margin-left: auto; border: 1px solid var(--line); border-radius: 4px; padding: 2px 6px; background: var(--surface); }
+.card .body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding-block: 18px; position: relative; z-index: 1; }
+.card h2 { font-size: clamp(1.45rem, 5.2vw, 1.9rem); line-height: 1.12; letter-spacing: -.02em; font-weight: 700; margin: 0; text-wrap: balance; }
+.card p { font-family: var(--f-read); font-size: clamp(1.02rem, 3.6vw, 1.14rem); line-height: 1.6; margin: 0; max-width: 62ch; }
+.card.quote p { font-size: clamp(1.3rem, 4.8vw, 1.6rem); line-height: 1.4; font-style: italic; }
+.card.quote p::before { content: "“"; display: block; font-family: var(--f-display); font-style: normal; font-weight: 800; font-size: 3.4rem; line-height: .6; color: var(--c); margin-bottom: 8px; }
+.card .attr { font-size: .85rem; color: var(--muted); }
+.card.try h2::before { content: "Try this · "; color: var(--c); }
+.card .src { font-size: .8rem; color: var(--muted); }
+
+.cover h2 { font-size: clamp(1.7rem, 6.5vw, 2.4rem); }
+.cover .who { font-size: .95rem; color: var(--muted); }
+.cover .topicbig { font-family: var(--f-mono); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--c); }
+.watch { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; text-decoration: none; background: var(--ink); color: var(--surface); padding: 10px 14px; border-radius: 10px; font-weight: 500; font-size: .9rem; }
+.watch svg { width: 16px; height: 16px; }
+.hint { font-family: var(--f-mono); font-size: .7rem; color: var(--muted); }
+
+.actions { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; position: relative; z-index: 1; }
+.actions .count { font-family: var(--f-mono); font-size: .72rem; color: var(--muted); margin-right: auto; font-variant-numeric: tabular-nums; }
+.btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--raised); border-radius: 9px; padding: 7px 11px; font-size: .82rem; font-weight: 500; text-decoration: none; }
+.btn svg { width: 15px; height: 15px; }
+.btn.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+.nav-arrows { position: absolute; right: max(16px, env(safe-area-inset-right, 0px)); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 8px; z-index: 2; }
+.nav-arrows button { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; box-shadow: var(--shadow); }
+.nav-arrows svg { width: 16px; height: 16px; }
+@media (max-width: 760px) { .nav-arrows { display: none; } .brand .ten { display: none; } nav.tabs button { padding: 6px 9px; } }
+
+.end h2 { font-size: 1.8rem; }
+
+/* Pages: stashes + topics */
+.page { height: 100%; overflow-y: auto; padding-block: 8px 40px; }
+.page-inner { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.page h1 { font-size: 1.6rem; letter-spacing: -.02em; margin: 6px 0 0; }
+.page .lede { color: var(--muted); font-family: var(--f-read); margin: 0; line-height: 1.5; }
+.stash-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.stash-tabs button { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 12px; font-size: .85rem; }
+.stash-tabs button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.stash-tabs .n { font-family: var(--f-mono); font-size: .7rem; opacity: .7; margin-left: 4px; }
+.saved { --c: hsl(var(--hue) 62% var(--chip-l)); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.saved h3 { margin: 0; font-size: 1.1rem; letter-spacing: -.01em; }
+.saved p { margin: 0; font-family: var(--f-read); line-height: 1.55; }
+.saved .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: .8rem; color: var(--muted); }
+.saved .row a { color: var(--muted); }
+.saved .row .grow { margin-right: auto; }
+.empty { border: 1.5px dashed var(--line); border-radius: 14px; padding: 28px 20px; text-align: center; color: var(--muted); font-family: var(--f-read); line-height: 1.5; }
+
+.topic-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+.trow { --c: hsl(var(--hue) 62% var(--chip-l)); display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 10px 10px 12px; min-width: 0; }
+.trow .name { flex: 1; min-width: 0; font-weight: 500; font-size: .92rem; display: flex; align-items: center; gap: 8px; }
+.trow .name i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex: none; }
+.seg { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; flex: none; }
+.seg button { border: 0; background: var(--raised); padding: 5px 8px; font-size: .72rem; font-weight: 500; color: var(--muted); }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.seg button:disabled { cursor: default; }
+.legend { font-size: .82rem; color: var(--muted); font-family: var(--f-read); line-height: 1.5; margin: 0; }
+
+/* Sheet */
+.scrim { position: fixed; inset: 0; background: rgba(8,12,18,.45); z-index: 20; display: flex; align-items: flex-end; justify-content: center; }
+.sheet { width: 100%; max-width: 520px; background: var(--surface); border-radius: 18px 18px 0 0; padding: 18px max(16px, env(safe-area-inset-left, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 12px; max-height: 80%; overflow-y: auto; border: 1px solid var(--line); }
+.sheet h3 { margin: 0; font-size: 1.1rem; }
+.sheet .sub { margin: 0; color: var(--muted); font-size: .85rem; font-family: var(--f-read); }
+.stash-opt { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--raised); text-align: left; width: 100%; }
+.stash-opt .box { width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid var(--muted); display: grid; place-items: center; flex: none; }
+.stash-opt[aria-pressed="true"] .box { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.stash-opt .box svg { width: 12px; height: 12px; }
+.newstash { display: flex; gap: 8px; }
+.newstash input { flex: 1; min-width: 0; font: inherit; font-size: .9rem; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+
+.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--surface); padding: 9px 14px; border-radius: 10px; font-size: .85rem; z-index: 30; }
+.status { font-family: var(--f-mono); font-size: .7rem; color: var(--muted); padding-block: 0 6px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .feed { scroll-behavior: smooth; }
+  .sheet { animation: up .22s ease-out; }
+  @keyframes up { from { transform: translateY(24px); opacity: .6 } to { transform: none; opacity: 1 } }
+}
+.splash { position: fixed; inset: 0; z-index: 50; background: var(--bg); display: grid; place-items: center; transition: opacity .3s; }
+.splash img { width: 96px; height: 96px; border-radius: 22px; box-shadow: var(--shadow); }
+.splash.gone { opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+
+
+<div class="splash" id="splash" aria-hidden="true"><img src="icons/icon-192.png" alt=""></div>
+<div class="app">
+  <header class="top gutter">
+    <div class="brand"><b>SmartScroller</b><span class="ten">10 TOPICS / DAY</span></div>
+    <nav class="tabs" aria-label="Sections">
+      <button id="tab-today" aria-pressed="true">Today</button>
+      <button id="tab-stashes" aria-pressed="false">Stashes</button>
+      <button id="tab-topics" aria-pressed="false">Topics</button>
+    </nav>
+  </header>
+  <div class="railwrap gutter"><select id="datepick" class="datepick" aria-label="Choose a day"></select><div class="rail" id="rail" aria-label="Today's topics"></div></div>
+  <div class="status gutter" id="status" hidden></div>
+  <main>
+    <section class="view" id="view-today">
+      <div class="feed" id="feed" tabindex="0" aria-label="Idea cards. Scroll or swipe up for the next card."></div>
+      <div class="nav-arrows">
+        <button id="prev" aria-label="Previous card"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l5-5 5 5"/></svg></button>
+        <button id="next" aria-label="Next card"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6l5 5 5-5"/></svg></button>
+      </div>
+    </section>
+    <section class="view page gutter" id="view-stashes" hidden><div class="page-inner" id="stashes"></div></section>
+    <section class="view page gutter" id="view-topics" hidden><div class="page-inner" id="topics"></div></section>
+  </main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  const DEFAULT_POOL = ["Productivity","Habits","Happiness","Sleep & Health","Leadership","Philosophy","Communication","Relationships","Fear & Resilience","Creativity","Psychology","Money & Investing","Learning","Stoicism","Focus & Attention","Decision-making","Entrepreneurship","Nutrition","Fitness","Mindfulness","Science","History","Career","Writing"];
+  const KIND_LABEL = { idea: "Key idea", quote: "Quote", stat: "Evidence", try: "Takeaway" };
+  const ICON = {
+    bookmark: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 2h8v12l-4-3-4 3z"/></svg>',
+    bookmarkOn: '<svg viewBox="0 0 16 16" fill="currentColor" stroke="currentColor" stroke-width="1.8"><path d="M4 2h8v12l-4-3-4 3z"/></svg>',
+    play: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9-5.5z"/></svg>',
+    check: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6.5l2.5 2.5L10 3.5"/></svg>'
+  };
+
+  // ---------- helpers ----------
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    if (attrs) for (const k in attrs) {
+      const v = attrs[k];
+      if (v == null || v === false) continue;
+      if (k === "class") el.className = v;
+      else if (k === "style") el.style.cssText = v;
+      else if (k === "html") el.innerHTML = v; // only used with our own static ICON strings
+      else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v === true ? "" : v);
+    }
+    for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid.nodeType ? kid : String(kid));
+    return el;
+  }
+  const $ = (id) => document.getElementById(id);
+  function hue(topic) { let x = 0; for (const ch of String(topic)) x = (x * 31 + ch.codePointAt(0)) % 360; return (x * 7) % 360; }
+  function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+  function ytUrl(id) { return /^[A-Za-z0-9_-]{6,20}$/.test(id || "") ? "https://www.youtube.com/watch?v=" + id : null; }
+  function store(key, val) { try { if (val === undefined) return JSON.parse(localStorage.getItem(key) || "null"); localStorage.setItem(key, JSON.stringify(val)); } catch (e) { return null; } }
+  function niceDate(d) { try { return new Date(d + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }); } catch (e) { return d; } }
+  let toastTimer;
+  function toast(msg) { document.querySelectorAll(".toast").forEach(t => t.remove()); const t = h("div", { class: "toast", role: "status" }, msg); document.body.append(t); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.remove(), 2200); }
+  function status(msg) { const s = $("status"); s.hidden = !msg; s.textContent = msg || ""; }
+
+  // ---------- state ----------
+  const S = {
+    days: [], dayId: null, view: "today",
+    stash: { lists: [{ id: "keep", name: "Keep" }], items: [] },
+    prefs: null, canEdit: false, db: null, uid: null,
+    seen: new Set(store("tenfold.seen") || [])
+  };
+
+  function currentDay() { return S.days.find(d => d.date === S.dayId) || S.days[0] || null; }
+  function cardId(day, t, i) { return day.date + "_" + slug(t.topic) + "_" + i; }
+
+  // ---------- feed ----------
+  let slides = [];
+  function renderFeed() {
+    const feed = $("feed"), rail = $("rail");
+    feed.replaceChildren(); rail.replaceChildren(); slides = [];
+    const day = currentDay();
+    if (!day) {
+      feed.append(h("div", { class: "slide gutter" }, h("article", { class: "card", style: "--hue:220" },
+        h("div", { class: "body" }, h("h2", null, "Your first ten topics are on their way"),
+          h("p", null, "Each morning a new set of ten topics appears here, each with a YouTube video boiled down into a handful of idea cards. Swipe up to move through them and tap Stash to keep the ones you like.")))));
+      return;
+    }
+    const topics = Array.isArray(day.topics) ? day.topics : [];
+    topics.forEach((t, ti) => {
+      const hu = hue(t.topic), v = t.video || {}, url = ytUrl(v.id), cards = Array.isArray(t.cards) ? t.cards : [];
+      const total = cards.length + 1;
+      const chip = h("button", { class: "chip", style: "--hue:" + hu, onclick: () => goTo(slides.findIndex(s => s.topicIndex === ti)) },
+        h("span", { class: "dot" }, String(ti + 1)), t.topic);
+      chip.dataset.topic = ti; rail.append(chip);
+
+      // cover
+      const cover = h("article", { class: "card cover", style: "--hue:" + hu },
+        h("div", { class: "meta" }, h("span", { class: "topic" }, (ti + 1) + " / " + topics.length), h("span", { class: "kind" }, "Today's video")),
+        h("div", { class: "body" },
+          h("div", { class: "topicbig" }, t.topic),
+          h("h2", null, v.title || "Untitled video"),
+          h("div", { class: "who" }, [v.speaker, v.channel].filter(Boolean).join(" · ") + (v.minutes ? " · " + v.minutes + " min" : "")),
+          url ? h("a", { class: "watch", href: url, target: "_blank", rel: "noopener" }, h("span", { html: ICON.play }), "Watch on YouTube") : null,
+          h("div", { class: "hint" }, cards.length + " idea cards · swipe up")),
+        h("div", { class: "actions" }, h("span", { class: "count" }, "1 / " + total)));
+      pushSlide(cover, { topicIndex: ti, id: day.date + "_" + slug(t.topic) + "_cover" });
+
+      cards.forEach((c, ci) => {
+        const id = cardId(day, t, ci);
+        const kind = KIND_LABEL[c.kind] ? c.kind : "idea";
+        const bodyKids = kind === "quote"
+          ? [h("p", null, c.body || ""), c.attribution ? h("div", { class: "attr" }, "— " + c.attribution) : null, c.title ? h("div", { class: "src" }, c.title) : null]
+          : [h("h2", null, c.title || ""), h("p", null, c.body || "")];
+        const stashBtn = h("button", { class: "btn", "aria-label": "Stash this card" });
+        stashBtn.dataset.card = id;
+        stashBtn.addEventListener("click", () => openStashSheet(snapshot(day, t, c, id)));
+        const card = h("article", { class: "card " + kind, style: "--hue:" + hu },
+          h("div", { class: "meta" }, h("span", { class: "topic" }, t.topic), h("span", { class: "kind" }, KIND_LABEL[kind])),
+          h("div", { class: "body" }, ...bodyKids),
+          h("div", { class: "actions" },
+            h("span", { class: "count" }, (ci + 2) + " / " + total),
+            url ? h("a", { class: "btn", href: url, target: "_blank", rel: "noopener", "aria-label": "Watch the video on YouTube" }, h("span", { html: ICON.play }), "Video") : null,
+            stashBtn));
+        pushSlide(card, { topicIndex: ti, id });
+      });
+    });
+    const saved = S.stash.items.length;
+    const end = h("article", { class: "card end", style: "--hue:150" },
+      h("div", { class: "body" }, h("h2", null, "That's today's ten."),
+        h("p", null, "New topics and videos arrive tomorrow morning. Until then, everything you stashed is under Stashes."),
+        h("button", { class: "btn primary", style: "align-self:flex-start", onclick: () => setView("stashes") }, "Open Stashes" + (saved ? " (" + saved + ")" : ""))));
+    pushSlide(end, { topicIndex: topics.length - 1, id: null });
+    paintStashButtons(); paintRail(); observe();
+    const resume = store("tenfold.pos." + day.date);
+    if (resume && resume > 0 && resume < slides.length) requestAnimationFrame(() => slides[resume].el.scrollIntoView({ behavior: "instant", block: "start" }));
+  }
+  function pushSlide(card, info) {
+    const s = h("div", { class: "slide gutter" }, card);
+    s.dataset.i = slides.length; $("feed").append(s); slides.push({ el: s, ...info });
+  }
+  let io, cur = 0;
+  function observe() {
+    if (io) io.disconnect();
+    io = new IntersectionObserver((es) => {
+      es.forEach(e => {
+        if (e.isIntersecting && e.intersectionRatio > 0.6) {
+          cur = +e.target.dataset.i; const s = slides[cur];
+          if (s && s.id && !S.seen.has(s.id)) { S.seen.add(s.id); store("tenfold.seen", [...S.seen].slice(-3000)); }
+          const day = currentDay(); if (day) store("tenfold.pos." + day.date, cur);
+          paintRail();
+        }
+      });
+    }, { root: $("feed"), threshold: [0.6] });
+    slides.forEach(s => io.observe(s.el));
+  }
+  function paintRail() {
+    const curTopic = slides[cur] ? slides[cur].topicIndex : 0;
+    document.querySelectorAll("#rail .chip").forEach(chip => {
+      const ti = +chip.dataset.topic;
+      const mine = slides.filter(s => s.topicIndex === ti && s.id);
+      const done = mine.length && mine.every(s => S.seen.has(s.id));
+      chip.classList.toggle("done", !!done);
+      chip.setAttribute("aria-current", ti === curTopic ? "true" : "false");
+      if (ti === curTopic && chip.scrollIntoView && S.view === "today") {
+        const r = $("rail"); const left = chip.offsetLeft - r.offsetLeft - r.clientWidth / 2 + chip.clientWidth / 2; r.scrollTo({ left, behavior: "smooth" });
+      }
+    });
+  }
+  function goTo(i) { if (i >= 0 && i < slides.length) slides[i].el.scrollIntoView({ block: "start" }); }
+  $("prev").onclick = () => goTo(cur - 1);
+  $("next").onclick = () => goTo(cur + 1);
+  document.addEventListener("keydown", (e) => {
+    if (S.view !== "today" || document.querySelector(".scrim") || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+    if (["ArrowDown", "ArrowRight", "j", " "].includes(e.key)) { e.preventDefault(); goTo(cur + 1); }
+    else if (["ArrowUp", "ArrowLeft", "k"].includes(e.key)) { e.preventDefault(); goTo(cur - 1); }
+    else if (e.key === "s") { const b = slides[cur] && slides[cur].el.querySelector("[data-card]"); if (b) b.click(); }
+  });
+
+  // ---------- stashes ----------
+  function snapshot(day, t, c, id) {
+    return { cardId: id, date: day.date, topic: t.topic, kind: c.kind, title: c.title || "", body: c.body || "", attribution: c.attribution || "",
+      video: { id: (t.video || {}).id || "", title: (t.video || {}).title || "", speaker: (t.video || {}).speaker || "" } };
+  }
+  function itemFor(id) { return S.stash.items.find(x => x.cardId === id); }
+  function paintStashButtons() {
+    document.querySelectorAll("[data-card]").forEach(b => {
+      const on = !!itemFor(b.dataset.card);
+      b.classList.toggle("on", on);
+      b.innerHTML = (on ? ICON.bookmarkOn : ICON.bookmark);
+      b.append(on ? "Stashed" : "Stash");
+    });
+  }
+  let saving = Promise.resolve();
+  function saveStash() {
+    const data = JSON.parse(JSON.stringify(S.stash));
+    store("tenfold.app.stash", data);
+    if (S.db && S.uid) {
+      saving = saving.then(() => S.db.doc("data/users/" + S.uid + "/stash").set(data)).catch(err => {
+        toast(err && err.code === "quota_exceeded" ? "Stash storage is full. Remove a few cards." : "Couldn't sync your stash. It's saved on this device.");
+      });
+    }
+    paintStashButtons();
+    if (S.view === "stashes") renderStashes();
+  }
+  function openStashSheet(snap) {
+    let item = itemFor(snap.cardId);
+    const close = () => { scrim.remove(); };
+    const list = h("div", { style: "display:flex;flex-direction:column;gap:6px" });
+    function paint() {
+      item = itemFor(snap.cardId);
+      list.replaceChildren(...S.stash.lists.map(l => {
+        const on = !!(item && item.stashIds.includes(l.id));
+        const n = S.stash.items.filter(x => x.stashIds.includes(l.id)).length;
+        return h("button", { class: "stash-opt", "aria-pressed": on ? "true" : "false", onclick: () => toggle(l.id) },
+          h("span", { class: "box", html: on ? ICON.check : "" }), h("span", { style: "flex:1" }, l.name), h("span", { class: "hint" }, String(n)));
+      }));
+    }
+    function toggle(listId) {
+      item = itemFor(snap.cardId);
+      if (!item) { item = { ...snap, stashIds: [], savedAt: new Date().toISOString() }; S.stash.items.unshift(item); }
+      item.stashIds = item.stashIds.includes(listId) ? item.stashIds.filter(x => x !== listId) : [...item.stashIds, listId];
+      if (!item.stashIds.length) S.stash.items = S.stash.items.filter(x => x !== item);
+      saveStash(); paint();
+    }
+    const input = h("input", { id: "newstash", placeholder: "New stash, e.g. Work ideas", maxlength: "40", "aria-label": "New stash name" });
+    const form = h("form", { class: "newstash", onsubmit: (e) => {
+      e.preventDefault(); const name = input.value.trim(); if (!name) return;
+      let l = S.stash.lists.find(x => x.name.toLowerCase() === name.toLowerCase());
+      if (!l) { l = { id: "s" + Date.now().toString(36), name }; S.stash.lists.push(l); }
+      input.value = ""; item = itemFor(snap.cardId);
+      if (!(item && item.stashIds.includes(l.id))) toggle(l.id); else { saveStash(); paint(); }
+    } }, input, h("button", { class: "btn primary", type: "submit" }, "Add"));
+    const sheet = h("div", { class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": "Stash this card" },
+      h("h3", null, "Stash this card"), h("p", { class: "sub" }, snap.title || snap.body.slice(0, 80)),
+      list, form, h("button", { class: "btn", style: "align-self:flex-end", onclick: close }, "Done"));
+    const scrim = h("div", { class: "scrim", onclick: (e) => { if (e.target === scrim) close(); } }, sheet);
+    scrim.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+    document.body.append(scrim); paint();
+    if (!item) toggle("keep");
+    const first = list.querySelector("button"); if (first) first.focus();
+  }
+  let activeStash = "all";
+  function renderStashes() {
+    const root = $("stashes"); root.replaceChildren();
+    root.append(h("h1", null, "Stashes"), h("p", { class: "lede" }, "Cards you saved, grouped the way you like. Tap Stash on any card to file it into one or more stashes."));
+    const counts = (id) => id === "all" ? S.stash.items.length : S.stash.items.filter(x => x.stashIds.includes(id)).length;
+    const tabs = h("div", { class: "stash-tabs" },
+      [{ id: "all", name: "All" }, ...S.stash.lists].map(l => h("button", { "aria-pressed": activeStash === l.id ? "true" : "false", onclick: () => { activeStash = l.id; renderStashes(); } },
+        l.name, h("span", { class: "n" }, String(counts(l.id))))));
+    root.append(tabs);
+    const items = activeStash === "all" ? S.stash.items : S.stash.items.filter(x => x.stashIds.includes(activeStash));
+    if (!items.length) { root.append(h("div", { class: "empty" }, activeStash === "all" ? "Nothing stashed yet. Go to Today, swipe through the cards and tap Stash on the ones worth keeping." : "This stash is empty.")); }
+    items.forEach(it => {
+      const url = ytUrl(it.video && it.video.id);
+      root.append(h("article", { class: "saved", style: "--hue:" + hue(it.topic) },
+        h("div", { class: "meta" }, h("span", { class: "topic" }, it.topic), h("span", { class: "kind" }, KIND_LABEL[it.kind] || "Key idea")),
+        it.kind === "quote" ? null : h("h3", null, it.title),
+        h("p", null, it.kind === "quote" ? "“" + it.body + "”" + (it.attribution ? " — " + it.attribution : "") : it.body),
+        h("div", { class: "row" },
+          h("span", { class: "grow" }, url ? h("a", { href: url, target: "_blank", rel: "noopener" }, (it.video.speaker ? it.video.speaker + ": " : "") + it.video.title) : "", " · " + niceDate(it.date)),
+          h("button", { class: "btn", onclick: () => openStashSheet(it) }, "Move"),
+          h("button", { class: "btn", onclick: () => { S.stash.items = S.stash.items.filter(x => x !== it); saveStash(); toast("Removed from stashes"); } }, "Remove"))));
+    });
+    if (activeStash !== "all" && activeStash !== "keep") {
+      root.append(h("button", { class: "btn", style: "align-self:flex-start", onclick: () => {
+        S.stash.items.forEach(x => x.stashIds = x.stashIds.filter(y => y !== activeStash));
+        S.stash.items = S.stash.items.filter(x => x.stashIds.length);
+        S.stash.lists = S.stash.lists.filter(x => x.id !== activeStash); activeStash = "all"; saveStash(); toast("Stash deleted");
+      } }, "Delete this stash"));
+    }
+  }
+
+  // ---------- topics ----------
+  const MODES = [["always", "Always"], ["rotate", "Rotate"], ["off", "Off"]];
+  function prefsPool() { const p = S.prefs && Array.isArray(S.prefs.pool) ? S.prefs.pool : DEFAULT_POOL; return p; }
+  function modeOf(t) { const m = S.prefs && S.prefs.modes; return (m && m[t]) || "rotate"; }
+  function renderTopics() {
+    const root = $("topics"); root.replaceChildren();
+    root.append(h("h1", null, "Topics"),
+      h("p", { class: "lede" }, "Each morning ten topics are picked from this list. Always means it shows up every day, Rotate means it takes turns, Off means it's skipped."),
+      h("p", { class: "legend" }, "To change topics, open ", h("a", { href: ARTIFACT_URL, target: "_blank", rel: "noopener" }, "SmartScroller on claude.ai"), " and use its Topics tab. The app picks up the change the next morning."));
+    const always = prefsPool().filter(t => modeOf(t) === "always").length;
+    root.append(h("p", { class: "legend" }, always + " always · " + prefsPool().filter(t => modeOf(t) === "rotate").length + " rotating · " + prefsPool().filter(t => modeOf(t) === "off").length + " off"));
+    const grid = h("div", { class: "topic-list" });
+    prefsPool().forEach(t => {
+      grid.append(h("div", { class: "trow", style: "--hue:" + hue(t) },
+        h("span", { class: "name" }, h("i"), t),
+        h("div", { class: "seg", role: "group", "aria-label": t },
+          MODES.map(([m, label]) => h("button", { "aria-pressed": modeOf(t) === m ? "true" : "false", disabled: !S.canEdit, onclick: () => setMode(t, m) }, label)))));
+    });
+    root.append(grid);
+    if (S.canEdit) {
+      const inp = h("input", { id: "newtopic", placeholder: "Add a topic, e.g. Parenting", maxlength: "32", "aria-label": "New topic" });
+      root.append(h("form", { class: "newstash", onsubmit: (e) => { e.preventDefault(); const v = inp.value.trim(); if (!v || prefsPool().some(x => x.toLowerCase() === v.toLowerCase())) return; savePrefs({ pool: [...prefsPool(), v], modes: { ...(S.prefs && S.prefs.modes || {}), [v]: "rotate" } }); inp.value = ""; } },
+        inp, h("button", { class: "btn primary", type: "submit" }, "Add topic")));
+    }
+  }
+  let prefSaving = Promise.resolve();
+  function setMode(t, m) {
+    if (m === "always" && prefsPool().filter(x => modeOf(x) === "always" && x !== t).length >= 10) { toast("Up to 10 topics can be Always"); return; }
+    savePrefs({ pool: prefsPool(), modes: { ...(S.prefs && S.prefs.modes || {}), [t]: m } });
+  }
+  function savePrefs(next) {
+    S.prefs = { ...(S.prefs || {}), ...next, updatedAt: new Date().toISOString() };
+    renderTopics();
+    if (!S.db) return;
+    const data = JSON.parse(JSON.stringify(S.prefs));
+    prefSaving = prefSaving.then(() => S.db.doc("prefs/topics").set(data)).then(() => toast("Saved. Tomorrow's picks will follow this.")).catch(() => toast("Couldn't save topic changes. Try again."));
+  }
+
+  // ---------- views ----------
+  function setView(v) {
+    S.view = v;
+    ["today", "stashes", "topics"].forEach(k => { $("view-" + k).hidden = k !== v; $("tab-" + k).setAttribute("aria-pressed", k === v ? "true" : "false"); });
+    document.querySelector(".railwrap").hidden = v !== "today";
+    if (v === "stashes") renderStashes();
+    if (v === "topics") renderTopics();
+  }
+  $("tab-today").onclick = () => setView("today");
+  $("tab-stashes").onclick = () => setView("stashes");
+  $("tab-topics").onclick = () => setView("topics");
+  $("datepick").onchange = (e) => { S.dayId = e.target.value; cur = 0; renderFeed(); };
+  function renderDatePick() {
+    const sel = $("datepick"); sel.replaceChildren();
+    if (!S.days.length) { sel.hidden = true; return; }
+    sel.hidden = false;
+    S.days.forEach((d, i) => sel.append(h("option", { value: d.date, selected: d.date === S.dayId ? true : null }, niceDate(d.date))));
+  }
+
+  // ---------- boot ----------
+  const localStash = store("tenfold.app.stash");
+  if (localStash && Array.isArray(localStash.items)) S.stash = localStash;
+  renderFeed();
+  status("");
+
+  const ARTIFACT_URL = "https://claude.ai/artifact/CnHRKiHqRSBUT7MXVTp8JH";
+  async function getJSON(path) { const r = await fetch(path, { cache: "no-cache" }); if (!r.ok) throw new Error(r.status); return r.json(); }
+  let loading = false;
+  async function load() {
+    if (loading) return; loading = true;
+    try {
+      const idx = await getJSON("data/index.json");
+      const dates = (Array.isArray(idx.dates) ? idx.dates : []).slice().sort().reverse().slice(0, 21);
+      const days = (await Promise.all(dates.map(d => /^\d{4}-\d{2}-\d{2}$/.test(d) ? getJSON("data/days/" + d + ".json").catch(() => null) : null)))
+        .filter(d => d && d.date && Array.isArray(d.topics));
+      const prevLatest = S.days[0] && S.days[0].date;
+      const changed = JSON.stringify(days.map(d => d.date + d.generatedAt)) !== JSON.stringify(S.days.map(d => d.date + d.generatedAt));
+      S.days = days;
+      if (!S.dayId || S.dayId === prevLatest || !S.days.some(d => d.date === S.dayId)) S.dayId = S.days[0] ? S.days[0].date : null;
+      status("");
+      if (changed) { renderDatePick(); renderFeed(); }
+    } catch (e) {
+      status(S.days.length ? "Offline. Showing the cards saved on this phone." : "You're offline and no cards are saved on this phone yet.");
+    }
+    try { S.prefs = await getJSON("data/prefs.json"); if (S.view === "topics") renderTopics(); } catch (e) {}
+    loading = false;
+    const sp = document.getElementById("splash"); if (sp) { sp.classList.add("gone"); setTimeout(() => sp.remove(), 400); }
+  }
+  load();
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") load(); });
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+})();
+</script>
+
+</body>
+</html>

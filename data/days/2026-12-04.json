@@ -1,0 +1,116 @@
+{
+  "date": "2026-12-04",
+  "generatedAt": "2026-12-03T20:40:00Z",
+  "topics": [
+    {
+      "topic": "Productivity",
+      "video": { "id": "arj7oStGLkU", "title": "Inside the mind of a master procrastinator", "speaker": "Tim Urban", "channel": "TED", "minutes": 14 },
+      "cards": [
+        { "kind": "idea", "title": "Meet the monkey at the wheel", "body": "A procrastinator's brain has a Rational Decision-Maker, but an Instant Gratification Monkey keeps grabbing the wheel. The monkey only cares about what's easy and fun right now." },
+        { "kind": "idea", "title": "The Panic Monster saves deadlines", "body": "The only thing the monkey fears is the Panic Monster, who wakes up when a deadline gets close or public embarrassment looms. That's why so much work happens the night before." },
+        { "kind": "idea", "title": "Deadlines hide the real danger", "body": "Procrastination with a deadline is contained, because panic eventually kicks in. The quiet damage happens where there's no deadline at all: health, relationships, starting the business. The monster never shows up." },
+        { "kind": "idea", "title": "The Dark Playground", "body": "Leisure you haven't earned doesn't feel like leisure. Time spent avoiding work is filled with guilt, dread and self-hatred, so you lose both the work and the rest." },
+        { "kind": "try", "title": "Look at your weeks", "body": "Picture a 90-year life as a grid of boxes, one per week. Then ask which long-term thing on your list has no deadline, and give it one this week." }
+      ]
+    },
+    {
+      "topic": "Habits",
+      "video": { "id": "-moW9jvvMr4", "title": "A simple way to break a bad habit", "speaker": "Judson Brewer", "channel": "TED", "minutes": 9 },
+      "cards": [
+        { "kind": "idea", "title": "Trigger, behaviour, reward", "body": "Habits run on one of the oldest learning loops in the brain. We see a trigger, do a behaviour and get a reward, and each lap of the loop makes the habit stronger." },
+        { "kind": "idea", "title": "Willpower targets the wrong part", "body": "The planning part of the brain is the first to go offline when we're stressed or tired. That's exactly when cravings win, so 'just resist it' tends to fail." },
+        { "kind": "stat", "title": "Curiosity beats force", "body": "In Brewer's smoking study, people were told to smoke but to pay close attention while doing it. Mindfulness training helped people quit at about twice the rate of a gold-standard programme." },
+        { "kind": "idea", "title": "Let the reward disappoint you", "body": "When one smoker paid attention, she noticed the cigarette smelled like stinky cheese and tasted like chemicals. Seeing the real reward clearly breaks the spell from the inside." },
+        { "kind": "try", "title": "Get curious next time", "body": "When a craving hits, don't fight it. Notice what it feels like in your body and what the 'reward' actually gives you. Curiosity itself is the more rewarding move." }
+      ]
+    },
+    {
+      "topic": "Happiness",
+      "video": { "id": "4q1dgn_C0AU", "title": "The surprising science of happiness", "speaker": "Dan Gilbert", "channel": "TED", "minutes": 21 },
+      "cards": [
+        { "kind": "stat", "title": "Lottery win or paraplegia", "body": "A year after the event, lottery winners and people who became paraplegic report being about equally happy. Big events move us far less, and for far less time, than we predict." },
+        { "kind": "idea", "title": "You have a psychological immune system", "body": "Our minds quietly change how we see the world so we can feel better about where we've landed. Gilbert calls the result synthetic happiness." },
+        { "kind": "quote", "title": "Synthetic happiness is real", "body": "Synthetic happiness is every bit as real and enduring as the kind of happiness you stumble upon when you get exactly what you were looking for.", "attribution": "Dan Gilbert" },
+        { "kind": "idea", "title": "Freedom to change your mind costs you", "body": "Students who could swap the photo they kept liked it less than students whose choice was final. Being stuck lets the mind settle and make peace with what it has." },
+        { "kind": "try", "title": "Close the door", "body": "On one choice you've been reopening, decide and treat it as final. Your mind is better at loving what it has than at choosing perfectly." }
+      ]
+    },
+    {
+      "topic": "Sleep & Health",
+      "video": { "id": "5MuIMqhT8DM", "title": "Sleep is your superpower", "speaker": "Matt Walker", "channel": "TED", "minutes": 19 },
+      "cards": [
+        { "kind": "idea", "title": "Sleep before and after learning", "body": "You need sleep before learning to get the brain ready to soak up new memories, and sleep afterwards to save them so you don't forget." },
+        { "kind": "stat", "title": "A 40% memory deficit", "body": "In Walker's study, people who were kept awake all night were about 40% worse at forming new memories than those who slept." },
+        { "kind": "stat", "title": "The daylight-saving experiment", "body": "In spring, when we lose an hour of sleep, heart attacks rise by about 24% the next day. In autumn, when we gain an hour, they fall by about 21%." },
+        { "kind": "quote", "title": "Not a luxury", "body": "Sleep is not an optional lifestyle luxury. Sleep is a non-negotiable biological necessity.", "attribution": "Matt Walker" },
+        { "kind": "try", "title": "Keep it regular and cool", "body": "Go to bed and wake up at the same time every day, weekends included. Keep the bedroom cool, around 18°C, since your body needs to drop its temperature to fall asleep." }
+      ]
+    },
+    {
+      "topic": "Leadership",
+      "video": { "id": "qp0HIF3SfI4", "title": "How great leaders inspire action", "speaker": "Simon Sinek", "channel": "TED", "minutes": 18 },
+      "cards": [
+        { "kind": "idea", "title": "The Golden Circle", "body": "Every organisation knows what it does and most know how. Very few can say why: their purpose, cause or belief. Inspiring leaders start from the why and work outwards." },
+        { "kind": "quote", "title": "Why sells", "body": "People don't buy what you do; they buy why you do it.", "attribution": "Simon Sinek" },
+        { "kind": "idea", "title": "It's biology, not marketing", "body": "The 'why' speaks to the limbic brain, which drives feelings and decisions but has no capacity for language. That's why a choice can feel right before we can explain it." },
+        { "kind": "idea", "title": "The Wright brothers had a cause", "body": "Samuel Langley had money, talent and press, but chased fame. The Wright brothers had none of that, yet a team that believed in what they believed. They flew first." },
+        { "kind": "try", "title": "Write your why in one line", "body": "Before your next pitch, post or meeting, write one sentence on why you're doing it, not what it is. Lead with that sentence." }
+      ]
+    },
+    {
+      "topic": "Philosophy",
+      "video": { "id": "MtSE4rglxbY", "title": "A kinder, gentler philosophy of success", "speaker": "Alain de Botton", "channel": "TED", "minutes": 17 },
+      "cards": [
+        { "kind": "idea", "title": "The snob's question", "body": "A snob is anyone who takes a small part of you, usually your job title, and uses it to judge your whole worth. Much of our career anxiety is fear of that judgement." },
+        { "kind": "idea", "title": "Meritocracy has a cruel side", "body": "If you believe the successful fully deserve their success, you also have to believe the unsuccessful deserve their failure. Older societies called them 'unfortunates'; ours calls them 'losers'." },
+        { "kind": "idea", "title": "Envy is a clue", "body": "We rarely envy people far from us; we envy those close in age and background. Paying attention to whom you envy shows you what you actually want." },
+        { "kind": "idea", "title": "You can't succeed at everything", "body": "Any vision of success has to admit what it's losing out on. Being great at one thing usually means being ordinary at others." },
+        { "kind": "try", "title": "Check who wrote your goal", "body": "Pick one ambition and ask whether you chose it or absorbed it from ads, parents or peers. Make sure your idea of success is genuinely your own." }
+      ]
+    },
+    {
+      "topic": "Communication",
+      "video": { "id": "eIho2S0ZahI", "title": "How to speak so that people want to listen", "speaker": "Julian Treasure", "channel": "TED", "minutes": 10 },
+      "cards": [
+        { "kind": "idea", "title": "Seven habits that close ears", "body": "Gossip, judging, negativity, complaining, excuses, embellishment and dogmatism. Each one makes people stop listening to you." },
+        { "kind": "idea", "title": "Stand on HAIL", "body": "Speak with Honesty (be clear and straight), Authenticity (be yourself), Integrity (do what you say) and Love (wish people well)." },
+        { "kind": "idea", "title": "Your voice is a toolbox", "body": "Register (speak from the chest), timbre (warmth), prosody (melody, not monotone), pace, pitch and volume all change how your words land." },
+        { "kind": "idea", "title": "Silence is a tool", "body": "Slowing down for emphasis and pausing before a point lets it land. There's nothing wrong with a bit of silence." },
+        { "kind": "try", "title": "Warm up before it matters", "body": "Before a call or talk, spend a minute warming up: big arm stretches, lip trills and sliding your voice up and down. It works like a warm-up before sport." }
+      ]
+    },
+    {
+      "topic": "Relationships",
+      "video": { "id": "8KkKuTCFvzI", "title": "What makes a good life? Lessons from the longest study on happiness", "speaker": "Robert Waldinger", "channel": "TED", "minutes": 13 },
+      "cards": [
+        { "kind": "stat", "title": "75 years, 724 men", "body": "The Harvard Study of Adult Development has tracked the same people since 1938, from teenagers into old age. It's one of the longest studies of adult life ever done." },
+        { "kind": "idea", "title": "Loneliness is toxic", "body": "People more connected to family, friends and community are happier, healthier and live longer. People who are more isolated than they want to be decline earlier." },
+        { "kind": "stat", "title": "Quality at 50 predicts health at 80", "body": "The people most satisfied in their relationships at 50 were the healthiest at 80. Relationship satisfaction predicted it better than cholesterol levels did." },
+        { "kind": "quote", "title": "The clearest message", "body": "Good relationships keep us happier and healthier. Period.", "attribution": "Robert Waldinger" },
+        { "kind": "try", "title": "Lean in to one relationship", "body": "Swap some screen time for people time this week. Call someone you've drifted from, or try something new with a partner." }
+      ]
+    },
+    {
+      "topic": "Fear & Resilience",
+      "video": { "id": "5J6jAC6XxAI", "title": "Why you should define your fears instead of your goals", "speaker": "Tim Ferriss", "channel": "TED", "minutes": 13 },
+      "cards": [
+        { "kind": "quote", "title": "From Seneca", "body": "We suffer more often in imagination than in reality.", "attribution": "Seneca, quoted by Tim Ferriss" },
+        { "kind": "idea", "title": "Fear-setting, page one", "body": "Write the thing you're afraid to do. Then make three columns: Define the worst outcomes, Prevent each one, and Repair the damage if it happens anyway." },
+        { "kind": "idea", "title": "Page two: the upside", "body": "Ask what the benefits of an attempt or partial success might be. Even a small win is often bigger than you'd guess." },
+        { "kind": "idea", "title": "Page three: the cost of doing nothing", "body": "Write what inaction will cost you in 6 months, 1 year and 3 years: emotionally, physically and financially. Doing nothing is a choice with a price too." },
+        { "kind": "try", "title": "Fear-set one decision", "body": "Pick one decision you've been putting off and spend 20 minutes on the three pages. Ferriss says the hardest choices are usually the ones that matter." }
+      ]
+    },
+    {
+      "topic": "Creativity",
+      "video": { "id": "86x-u-tz0MA", "title": "Your elusive creative genius", "speaker": "Elizabeth Gilbert", "channel": "TED", "minutes": 19 },
+      "cards": [
+        { "kind": "idea", "title": "Have a genius, don't be one", "body": "Ancient Greeks and Romans believed creativity came from a spirit that visited you. You had a genius; you weren't one. That took both the ego and the crushing pressure off the artist." },
+        { "kind": "idea", "title": "The poem that ran at her", "body": "Poet Ruth Stone felt poems coming across the landscape like a thunderous train of air. She had to run for a pencil and catch them before they passed by." },
+        { "kind": "idea", "title": "Talk back to the idea", "body": "Tom Waits once told a song arriving in traffic to come back later when he could write. Treating inspiration as a collaborator made the work feel lighter." },
+        { "kind": "quote", "title": "Her note to herself", "body": "Don't be afraid. Don't be daunted. Just do your job.", "attribution": "Elizabeth Gilbert" },
+        { "kind": "try", "title": "Show up, whatever happens", "body": "Set a time to do your creative work today and keep it even if nothing magical shows up. Your part is showing up; the rest isn't all on you." }
+      ]
+    }
+  ]
+}

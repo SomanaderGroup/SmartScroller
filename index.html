@@ -59,7 +59,20 @@ header.top { display: flex; align-items: center; gap: 12px; padding-block: 12px 
 .brand { display: flex; align-items: baseline; gap: 8px; margin-right: auto; }
 .brand b { font-weight: 800; font-size: 1.35rem; letter-spacing: -.02em; }
 .brand .ten { font-family: var(--f-mono); font-size: .7rem; color: var(--accent); border: 1.5px solid var(--accent); border-radius: 4px; padding: 1px 5px; letter-spacing: .04em; }
-.datepick { font-family: var(--f-mono); font-size: .75rem; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; color: var(--ink); }
+.datepick { font-family: var(--f-mono); font-size: .75rem; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; color: var(--ink); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.datepick svg { width: 11px; height: 11px; }
+.lucky { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 6px 10px; font-size: .85rem; font-weight: 500; }
+.lucky svg { width: 16px; height: 16px; color: var(--accent); }
+.card.seen .body, .card.seen .actions .count { opacity: .5; }
+.seenmark { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); }
+.seenmark svg { width: 11px; height: 11px; }
+.dayrow { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--raised); }
+.dayrow[aria-current="true"] { border-color: var(--accent); }
+.dayrow .d { font-weight: 700; font-size: .92rem; min-width: 7.5em; }
+.dayrow .t { flex: 1; min-width: 0; font-size: .78rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dayrow .p { font-family: var(--f-mono); font-size: .7rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.dayrow .p.all { color: var(--accent); }
+.endbtns { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
 nav.tabs { display: flex; gap: 2px; background: var(--raised); border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
 nav.tabs button { border: 0; background: transparent; padding: 6px 12px; border-radius: 7px; font-weight: 500; font-size: .85rem; color: var(--muted); }
 nav.tabs button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
@@ -112,6 +125,7 @@ main { flex: 1; min-height: 0; position: relative; }
 .nav-arrows button { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; box-shadow: var(--shadow); }
 .nav-arrows svg { width: 16px; height: 16px; }
 @media (max-width: 760px) { .nav-arrows { display: none; } .brand .ten { display: none; } nav.tabs button { padding: 6px 9px; } }
+@media (max-width: 520px) { .lucky span { display: none; } .lucky { padding: 6px 8px; } header.top { gap: 8px; } }
 
 .end h2 { font-size: 1.8rem; }
 
@@ -175,13 +189,14 @@ main { flex: 1; min-height: 0; position: relative; }
 <div class="app">
   <header class="top gutter">
     <div class="brand"><b>SmartScroller</b><span class="ten">10 TOPICS / DAY</span></div>
+    <button id="lucky" class="lucky" aria-label="Lucky dip: jump to a random card you haven't seen"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="12" height="12" rx="3"/><circle cx="5.5" cy="5.5" r="1" fill="currentColor"/><circle cx="10.5" cy="10.5" r="1" fill="currentColor"/><circle cx="8" cy="8" r="1" fill="currentColor"/></svg><span>Lucky dip</span></button>
     <nav class="tabs" aria-label="Sections">
       <button id="tab-today" aria-pressed="true">Today</button>
       <button id="tab-stashes" aria-pressed="false">Stashes</button>
       <button id="tab-topics" aria-pressed="false">Topics</button>
     </nav>
   </header>
-  <div class="railwrap gutter"><select id="datepick" class="datepick" aria-label="Choose a day"></select><div class="rail" id="rail" aria-label="Today's topics"></div></div>
+  <div class="railwrap gutter"><button id="daybtn" class="datepick" aria-label="Choose a day"><span id="daylabel">Today</span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 4.5l3 3 3-3"/></svg></button><div class="rail" id="rail" aria-label="Today's topics"></div></div>
   <div class="status gutter" id="status" hidden></div>
   <main>
     <section class="view" id="view-today">
@@ -199,6 +214,9 @@ main { flex: 1; min-height: 0; position: relative; }
 <script>
 (function () {
   "use strict";
+  const MORE_URL = "https://claude.ai/artifact/CnHRKiHqRSBUT7MXVTp8JH#more";
+  const MORE_SERVER = "Claude Code Remote";
+  const MORE_TRIGGER = "trig_01BXabuG1s3n5LbWiwuCSKYJ";
   const DEFAULT_POOL = ["Productivity","Habits","Happiness","Sleep & Health","Leadership","Philosophy","Communication","Relationships","Fear & Resilience","Creativity","Psychology","Money & Investing","Learning","Stoicism","Focus & Attention","Decision-making","Entrepreneurship","Nutrition","Fitness","Mindfulness","Science","History","Career","Writing"];
   const KIND_LABEL = { idea: "Key idea", quote: "Quote", stat: "Evidence", try: "Takeaway" };
   const ICON = {
@@ -238,11 +256,23 @@ main { flex: 1; min-height: 0; position: relative; }
     days: [], dayId: null, view: "today",
     stash: { lists: [{ id: "keep", name: "Keep" }], items: [] },
     prefs: null, canEdit: false, db: null, uid: null,
+    loadDay: null,        // optional loader for days whose topics aren't fetched yet (iPhone app)
+    requestMore: null,    // function that asks for more topics today, when this view can
+    moreState: null,      // {state:"running"|"error", text}
     seen: new Set(store("tenfold.seen") || [])
   };
 
   function currentDay() { return S.days.find(d => d.date === S.dayId) || S.days[0] || null; }
   function cardId(day, t, i) { return day.date + "_" + slug(t.topic) + "_" + i; }
+  function coverId(day, t) { return day.date + "_" + slug(t.topic) + "_cover"; }
+  function topicIds(day, t) { return [coverId(day, t), ...(Array.isArray(t.cards) ? t.cards : []).map((c, i) => cardId(day, t, i))]; }
+  function topicSeen(day, t) { return topicIds(day, t).every(id => S.seen.has(id)); }
+  function dayProgress(day) {
+    if (!Array.isArray(day.topics)) return null;
+    let seen = 0; day.topics.forEach(t => { if (topicSeen(day, t)) seen++; });
+    return { seen, total: day.topics.length };
+  }
+  function isLatest(day) { return S.days[0] && day && S.days[0].date === day.date; }
 
   // ---------- feed ----------
   let slides = [];
@@ -256,7 +286,15 @@ main { flex: 1; min-height: 0; position: relative; }
           h("p", null, "Each morning a new set of ten topics appears here, each with a YouTube video boiled down into a handful of idea cards. Swipe up to move through them and tap Stash to keep the ones you like.")))));
       return;
     }
-    const topics = Array.isArray(day.topics) ? day.topics : [];
+    if (!Array.isArray(day.topics)) {
+      feed.append(h("div", { class: "slide gutter" }, h("article", { class: "card", style: "--hue:220" },
+        h("div", { class: "body" }, h("h2", null, "Loading " + niceDate(day.date) + "…"), h("p", null, "Fetching that day's cards.")))));
+      if (S.loadDay) S.loadDay(day.date).then(() => { if (S.dayId === day.date || currentDay() === day) renderFeed(); });
+      return;
+    }
+    const seenBefore = new Set(S.seen);
+    const latest = isLatest(day);
+    const topics = day.topics;
     topics.forEach((t, ti) => {
       const hu = hue(t.topic), v = t.video || {}, url = ytUrl(v.id), cards = Array.isArray(t.cards) ? t.cards : [];
       const total = cards.length + 1;
@@ -265,8 +303,9 @@ main { flex: 1; min-height: 0; position: relative; }
       chip.dataset.topic = ti; rail.append(chip);
 
       // cover
-      const cover = h("article", { class: "card cover", style: "--hue:" + hu },
-        h("div", { class: "meta" }, h("span", { class: "topic" }, (ti + 1) + " / " + topics.length), h("span", { class: "kind" }, "Today's video")),
+      const cid = coverId(day, t);
+      const cover = h("article", { class: "card cover" + (seenBefore.has(cid) ? " seen" : ""), style: "--hue:" + hu },
+        h("div", { class: "meta" }, h("span", { class: "topic" }, (ti + 1) + " / " + topics.length), seenBefore.has(cid) ? seenMark() : null, h("span", { class: "kind" }, latest ? "Today's video" : "Video")),
         h("div", { class: "body" },
           h("div", { class: "topicbig" }, t.topic),
           h("h2", null, v.title || "Untitled video"),
@@ -274,7 +313,7 @@ main { flex: 1; min-height: 0; position: relative; }
           url ? h("a", { class: "watch", href: url, target: "_blank", rel: "noopener" }, h("span", { html: ICON.play }), "Watch on YouTube") : null,
           h("div", { class: "hint" }, cards.length + " idea cards · swipe up")),
         h("div", { class: "actions" }, h("span", { class: "count" }, "1 / " + total)));
-      pushSlide(cover, { topicIndex: ti, id: day.date + "_" + slug(t.topic) + "_cover" });
+      pushSlide(cover, { topicIndex: ti, id: cid });
 
       cards.forEach((c, ci) => {
         const id = cardId(day, t, ci);
@@ -285,8 +324,9 @@ main { flex: 1; min-height: 0; position: relative; }
         const stashBtn = h("button", { class: "btn", "aria-label": "Stash this card" });
         stashBtn.dataset.card = id;
         stashBtn.addEventListener("click", () => openStashSheet(snapshot(day, t, c, id)));
-        const card = h("article", { class: "card " + kind, style: "--hue:" + hu },
-          h("div", { class: "meta" }, h("span", { class: "topic" }, t.topic), h("span", { class: "kind" }, KIND_LABEL[kind])),
+        const was = seenBefore.has(id);
+        const card = h("article", { class: "card " + kind + (was ? " seen" : ""), style: "--hue:" + hu },
+          h("div", { class: "meta" }, h("span", { class: "topic" }, t.topic), was ? seenMark() : null, h("span", { class: "kind" }, KIND_LABEL[kind])),
           h("div", { class: "body" }, ...bodyKids),
           h("div", { class: "actions" },
             h("span", { class: "count" }, (ci + 2) + " / " + total),
@@ -295,15 +335,67 @@ main { flex: 1; min-height: 0; position: relative; }
         pushSlide(card, { topicIndex: ti, id });
       });
     });
-    const saved = S.stash.items.length;
-    const end = h("article", { class: "card end", style: "--hue:150" },
-      h("div", { class: "body" }, h("h2", null, "That's today's ten."),
-        h("p", null, "New topics and videos arrive tomorrow morning. Until then, everything you stashed is under Stashes."),
-        h("button", { class: "btn primary", style: "align-self:flex-start", onclick: () => setView("stashes") }, "Open Stashes" + (saved ? " (" + saved + ")" : ""))));
-    pushSlide(end, { topicIndex: topics.length - 1, id: null });
+    pushSlide(endCard(day), { topicIndex: topics.length - 1, id: null, end: true });
     paintStashButtons(); paintRail(); observe();
+    if (applyJump()) return;
     const resume = store("tenfold.pos." + day.date);
     if (resume && resume > 0 && resume < slides.length) requestAnimationFrame(() => slides[resume].el.scrollIntoView({ behavior: "instant", block: "start" }));
+  }
+  function seenMark() { return h("span", { class: "seenmark", html: ICON.check + "<span>Seen</span>" }); }
+  function endCard(day) {
+    const latest = isLatest(day), n = day.topics.length;
+    const saved = S.stash.items.length;
+    const btns = h("div", { class: "endbtns" });
+    const unseenHere = day.topics.filter(t => !topicSeen(day, t)).length;
+    const earlier = S.days.filter(d => d.date < day.date && Array.isArray(d.topics));
+    const unseenEarlier = earlier.reduce((a, d) => a + d.topics.filter(t => !topicSeen(d, t)).length, 0);
+    let text;
+    if (latest) {
+      if (S.moreState && S.moreState.state === "running") {
+        text = S.moreState.text;
+      } else {
+        text = "That's all " + n + " topics for today. Want more? Ask for 5 fresh topics, or catch up on ones you skipped.";
+        if (S.moreState && S.moreState.state === "error") text = S.moreState.text;
+        if (S.requestMore) btns.append(h("button", { class: "btn primary", onclick: () => S.requestMore() }, "Generate 5 more topics"));
+        else btns.append(h("a", { class: "btn primary", href: MORE_URL, target: "_blank", rel: "noopener" }, "Generate 5 more topics"));
+      }
+    } else {
+      text = "That's everything from " + niceDate(day.date) + ".";
+      btns.append(h("button", { class: "btn primary", onclick: () => pickDay(S.days[0].date) }, "Back to today"));
+    }
+    if (unseenHere) btns.append(h("button", { class: "btn", onclick: () => jumpToUnseen(day) }, "Jump to " + unseenHere + " unseen topic" + (unseenHere > 1 ? "s" : "") + " above"));
+    if (unseenEarlier) btns.append(h("button", { class: "btn", onclick: () => { const d = earlier.find(d => d.topics.some(t => !topicSeen(d, t))); if (d) openAt(d.date, d.topics.findIndex(t => !topicSeen(d, t))); } }, "Catch up: " + unseenEarlier + " unseen topic" + (unseenEarlier > 1 ? "s" : "") + " from earlier days"));
+    btns.append(h("button", { class: "btn", onclick: luckyDip }, "Lucky dip"));
+    btns.append(h("button", { class: "btn", onclick: () => setView("stashes") }, "Open Stashes" + (saved ? " (" + saved + ")" : "")));
+    return h("article", { class: "card end", style: "--hue:150" },
+      h("div", { class: "body" }, h("h2", null, latest ? "You've reached the end of today." : "End of this day."), h("p", null, text), btns));
+  }
+  function jumpToUnseen(day) { const ti = day.topics.findIndex(t => !topicSeen(day, t)); if (ti >= 0) openAt(day.date, ti); }
+  // open a day and scroll to a topic's first unseen slide
+  let pendingJump = null;
+  function openAt(date, topicIndex) {
+    pendingJump = { date, topicIndex };
+    if (S.dayId !== date) { S.dayId = date; renderDayBtn(); renderFeed(); } else applyJump();
+  }
+  function applyJump() {
+    if (!pendingJump || S.dayId !== pendingJump.date || !slides.length || !slides.some(s => s.id)) return false;
+    const ti = pendingJump.topicIndex; pendingJump = null;
+    let i = slides.findIndex(s => s.topicIndex === ti && s.id && !S.seen.has(s.id));
+    if (i < 0) i = slides.findIndex(s => s.topicIndex === ti);
+    if (i >= 0) requestAnimationFrame(() => slides[i].el.scrollIntoView({ behavior: "instant", block: "start" }));
+    return true;
+  }
+  async function luckyDip() {
+    setView("today");
+    if (S.loadDay) await Promise.all(S.days.slice(0, 14).filter(d => !Array.isArray(d.topics)).map(d => S.loadDay(d.date).catch(() => null)));
+    const pool = [];
+    S.days.forEach(d => { if (Array.isArray(d.topics)) d.topics.forEach((t, ti) => { if (!topicSeen(d, t)) pool.push([d, ti]); }); });
+    const any = []; S.days.forEach(d => { if (Array.isArray(d.topics)) d.topics.forEach((t, ti) => any.push([d, ti])); });
+    const from = pool.length ? pool : any;
+    if (!from.length) return;
+    const [d, ti] = from[Math.floor(Math.random() * from.length)];
+    toast((pool.length ? "Lucky dip: " : "You've seen everything. Rewind: ") + d.topics[ti].topic + (isLatest(d) ? "" : ", " + niceDate(d.date)));
+    openAt(d.date, ti);
   }
   function pushSlide(card, info) {
     const s = h("div", { class: "slide gutter" }, card);
@@ -484,18 +576,43 @@ main { flex: 1; min-height: 0; position: relative; }
     S.view = v;
     ["today", "stashes", "topics"].forEach(k => { $("view-" + k).hidden = k !== v; $("tab-" + k).setAttribute("aria-pressed", k === v ? "true" : "false"); });
     document.querySelector(".railwrap").hidden = v !== "today";
+    if (v === "today" && !slides.length) renderFeed();
     if (v === "stashes") renderStashes();
     if (v === "topics") renderTopics();
   }
   $("tab-today").onclick = () => setView("today");
   $("tab-stashes").onclick = () => setView("stashes");
   $("tab-topics").onclick = () => setView("topics");
-  $("datepick").onchange = (e) => { S.dayId = e.target.value; cur = 0; renderFeed(); };
-  function renderDatePick() {
-    const sel = $("datepick"); sel.replaceChildren();
-    if (!S.days.length) { sel.hidden = true; return; }
-    sel.hidden = false;
-    S.days.forEach((d, i) => sel.append(h("option", { value: d.date, selected: d.date === S.dayId ? true : null }, niceDate(d.date))));
+  $("daybtn").onclick = openDaySheet;
+  $("lucky").onclick = luckyDip;
+  function pickDay(date) { S.dayId = date; cur = 0; renderDayBtn(); renderFeed(); }
+  function renderDayBtn() {
+    const d = currentDay(), btn = $("daybtn");
+    btn.hidden = !d;
+    if (d) $("daylabel").textContent = isLatest(d) ? "Today" : niceDate(d.date);
+  }
+  function renderDatePick() { renderDayBtn(); }
+  function openDaySheet() {
+    const close = () => scrim.remove();
+    const list = h("div", { style: "display:flex;flex-direction:column;gap:6px" });
+    function paint() {
+      list.replaceChildren(...S.days.map((d, i) => {
+        const pr = dayProgress(d);
+        const names = Array.isArray(d.topics) ? d.topics.map(t => t.topic).join(" · ") : "Tap to load";
+        return h("button", { class: "dayrow", "aria-current": d.date === (currentDay() || {}).date ? "true" : "false", onclick: () => { close(); pickDay(d.date); } },
+          h("span", { class: "d" }, i === 0 ? "Today" : niceDate(d.date)),
+          h("span", { class: "t" }, names),
+          pr ? h("span", { class: "p" + (pr.seen === pr.total ? " all" : "") }, pr.seen + "/" + pr.total) : null);
+      }));
+    }
+    const sheet = h("div", { class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": "Choose a day" },
+      h("h3", null, "Past days"), h("p", { class: "sub" }, S.days.length + " day" + (S.days.length === 1 ? "" : "s") + " so far. The number shows topics you've finished."),
+      list, h("button", { class: "btn", style: "align-self:flex-end", onclick: close }, "Close"));
+    const scrim = h("div", { class: "scrim", onclick: (e) => { if (e.target === scrim) close(); } }, sheet);
+    scrim.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+    document.body.append(scrim); paint();
+    if (S.loadDay) Promise.all(S.days.slice(0, 30).filter(d => !Array.isArray(d.topics)).map(d => S.loadDay(d.date).catch(() => null))).then(() => { if (scrim.isConnected) paint(); });
+    const curBtn = list.querySelector('[aria-current="true"]') || list.querySelector("button"); if (curBtn) curBtn.focus();
   }
 
   // ---------- boot ----------
@@ -506,20 +623,33 @@ main { flex: 1; min-height: 0; position: relative; }
 
   const ARTIFACT_URL = "https://claude.ai/artifact/CnHRKiHqRSBUT7MXVTp8JH";
   async function getJSON(path) { const r = await fetch(path, { cache: "no-cache" }); if (!r.ok) throw new Error(r.status); return r.json(); }
+  const dayCache = {};
+  function sig(d) { return d ? d.date + "|" + (d.generatedAt || "") + "|" + (d.updatedAt || "") + "|" + (Array.isArray(d.topics) ? d.topics.length : "x") : ""; }
+  S.loadDay = (date) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return Promise.resolve(null);
+    if (!dayCache[date]) dayCache[date] = getJSON("data/days/" + date + ".json").then(d => {
+      const slot = S.days.find(x => x.date === date);
+      if (slot && d && Array.isArray(d.topics)) Object.assign(slot, d);
+      return slot;
+    }).catch(() => { delete dayCache[date]; return null; });
+    return dayCache[date];
+  };
   let loading = false;
   async function load() {
     if (loading) return; loading = true;
     try {
       const idx = await getJSON("data/index.json");
-      const dates = (Array.isArray(idx.dates) ? idx.dates : []).slice().sort().reverse().slice(0, 21);
-      const days = (await Promise.all(dates.map(d => /^\d{4}-\d{2}-\d{2}$/.test(d) ? getJSON("data/days/" + d + ".json").catch(() => null) : null)))
-        .filter(d => d && d.date && Array.isArray(d.topics));
-      const prevLatest = S.days[0] && S.days[0].date;
-      const changed = JSON.stringify(days.map(d => d.date + d.generatedAt)) !== JSON.stringify(S.days.map(d => d.date + d.generatedAt));
-      S.days = days;
+      const dates = (Array.isArray(idx.dates) ? idx.dates : []).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().reverse();
+      const before = sig(S.days[0]);
+      const old = {}; S.days.forEach(d => old[d.date] = d);
+      S.days = dates.map(d => old[d] || { date: d, topics: null });
+      for (const k in dayCache) delete dayCache[k];
+      // always refresh the newest two days; others load when opened
+      await Promise.all(S.days.slice(0, 2).map(d => S.loadDay(d.date)));
+      const prevLatest = before.split("|")[0];
       if (!S.dayId || S.dayId === prevLatest || !S.days.some(d => d.date === S.dayId)) S.dayId = S.days[0] ? S.days[0].date : null;
       status("");
-      if (changed) { renderDatePick(); renderFeed(); }
+      if (sig(S.days[0]) !== before || !slides.length) { renderDatePick(); renderFeed(); }
     } catch (e) {
       status(S.days.length ? "Offline. Showing the cards saved on this phone." : "You're offline and no cards are saved on this phone yet.");
     }

@@ -1,0 +1,43 @@
+name: Daily cards check
+
+# Confirms today's cards (Sydney date) have been published, then tells the
+# uptime monitor all is well. If no signal arrives, the monitor emails an alert.
+on:
+  push:
+    branches: [main]
+    paths: ['data/days/**']
+  schedule:
+    - cron: '30 20 * * *'   # backup run, about 7:30 AM Sydney in summer
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check today's cards
+        run: |
+          python3 - <<'PY'
+          import json, sys, datetime, zoneinfo
+          today = datetime.datetime.now(zoneinfo.ZoneInfo("Australia/Sydney")).date().isoformat()
+          path = f"data/days/{today}.json"
+          try:
+              day = json.load(open(path))
+          except FileNotFoundError:
+              sys.exit(f"No cards yet for {today}")
+          topics = day.get("topics", [])
+          short = [t.get("topic") for t in topics if len(t.get("cards", [])) < 5]
+          if len(topics) < 10 or short:
+              sys.exit(f"{today}: {len(topics)} topics, topics with fewer than 5 cards: {short}")
+          print(f"{today}: {len(topics)} topics, all with 5+ cards")
+          PY
+      - name: Tell the monitor all is well
+        env:
+          HEARTBEAT_URL: ${{ secrets.HEARTBEAT_URL }}
+        run: |
+          if [ -z "$HEARTBEAT_URL" ]; then echo "HEARTBEAT_URL secret is missing"; exit 1; fi
+          curl -fsS --retry 3 --max-time 20 "$HEARTBEAT_URL" > /dev/null

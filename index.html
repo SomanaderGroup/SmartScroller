@@ -1096,10 +1096,11 @@ main { flex: 1; min-height: 0; position: relative; }
         A.oauth ? h("div", { class: "row" }, (A.providers || []).map(pv => h("button", { class: "btn", type: "button", style: "flex:1;justify-content:center;padding:10px", onclick: () => A.oauth(pv) }, "Continue with " + (pv === "google" ? "Google" : pv === "apple" ? "Apple" : pv)))) : null,
         A.oauth ? h("p", { class: "legend", style: "text-align:center" }, "or use your email") : null,
         h("p", { style: "margin:0" }, authMode === "up" ? "Create a free account to keep your stashes, seen cards and likes in sync across your devices." : "Sign in to sync your stashes, seen cards and likes across your devices."),
-        h("label", null, "Email", email), h("label", null, "Password" + (authMode === "up" ? " (at least 8 characters)" : ""), pw),
+        h("label", null, "Email", email), h("label", null, "Password" + (authMode === "up" ? " (8 or more characters, with upper and lower case letters, a number and a symbol)" : ""), pw),
         authErr ? h("p", { class: "err", role: "alert" }, authErr) : null,
         cap && !cap.full && cap.cap ? h("p", { class: "legend" }, Math.max(0, cap.cap - cap.used) + " of " + cap.cap + " early-access spots left. New Google sign-ins use a spot too.") : null,
-        h("div", { class: "row" }, go, h("button", { class: "btn", type: "button", onclick: () => { authMode = authMode === "up" ? "in" : "up"; authErr = ""; renderProfile(); } }, authMode === "up" ? "I already have an account" : "Create an account")));
+        h("div", { class: "row" }, go, h("button", { class: "btn", type: "button", onclick: () => { authMode = authMode === "up" ? "in" : "up"; authErr = ""; renderProfile(); } }, authMode === "up" ? "I already have an account" : "Create an account")),
+        h("p", { class: "legend" }, "See ", h("a", { href: PRIVACY_URL, target: "_blank", rel: "noopener" }, "how we handle your data"), "."));
       root.append(form);
       return;
     }
@@ -1113,7 +1114,8 @@ main { flex: 1; min-height: 0; position: relative; }
       h("label", null, "Your name", name), h("label", null, "Daily goal", goalSel),
       h("label", null, "Interests"), picks,
       authErr ? h("p", { class: "err", role: "alert" }, authErr) : null,
-      h("div", { class: "row" }, h("button", { class: "btn primary", type: "submit" }, "Save profile"), h("button", { class: "btn", type: "button", onclick: async () => { await A.signOut(); renderProfile(); } }, "Sign out"))));
+      h("div", { class: "row" }, h("button", { class: "btn primary", type: "submit" }, "Save profile"), h("button", { class: "btn", type: "button", onclick: async () => { await A.signOut(); renderProfile(); } }, "Sign out")),
+      h("p", { class: "legend" }, "To delete your account and data, email support@somanadergroup.com. ", h("a", { href: PRIVACY_URL, target: "_blank", rel: "noopener" }, "Privacy policy"))));
   }
 
   // ---------- create: your own link or topic into cards ----------
@@ -1323,6 +1325,7 @@ main { flex: 1; min-height: 0; position: relative; }
     const sp = document.getElementById("splash"); if (sp) { sp.classList.add("gone"); setTimeout(() => sp.remove(), 400); }
   }
   // ---------- accounts and sync (Supabase) ----------
+  const PRIVACY_URL = "https://somanadergroup.com/smartscroller/privacy/";
   const SB_URL = "https://hzxokgpavnmbqhnkoyfb.supabase.co";
   const SB_KEY = "sb_publishable_fDUOR0_HzbyJ5f698vc85A_bqKledAr";
   (function account() {

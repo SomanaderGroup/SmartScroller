@@ -293,11 +293,6 @@ main { flex: 1; min-height: 0; position: relative; }
 <script>
 (function () {
   "use strict";
-  const MORE_URL = "https://claude.ai/artifact/CnHRKiHqRSBUT7MXVTp8JH#more";
-  const MORE_SERVER = "Claude Code Remote";
-  const MORE_TRIGGER = "trig_0122MLU8VQwmo61UzCtYgqL1";
-  const CREATE_URL = "https://claude.ai/artifact/CnHRKiHqRSBUT7MXVTp8JH#create";
-  const CREATE_TRIGGER = "trig_01SK1buasy5jQhtSLRxSbVWD";
   const DEFAULT_POOL = ["Productivity","Habits","Happiness","Sleep & Health","Leadership","Philosophy","Communication","Relationships","Fear & Resilience","Creativity","Psychology","Money & Investing","Learning","Stoicism","Focus & Attention","Decision-making","Entrepreneurship","Nutrition","Fitness","Mindfulness","Science","History","Career","Writing"];
   const KIND_LABEL = { idea: "Key idea", quote: "Quote", stat: "Evidence", try: "Takeaway" };
   const ICON = {
@@ -684,10 +679,9 @@ main { flex: 1; min-height: 0; position: relative; }
       if (S.moreState && S.moreState.state === "running") {
         text = S.moreState.text;
       } else {
-        text = "That's all " + n + " topics for today. Want more? Ask for 5 fresh topics, or catch up on ones you skipped.";
+        text = S.requestMore ? "That's all " + n + " topics for today. Want more? Ask for 5 fresh topics, or catch up on ones you skipped." : "That's all " + n + " topics for today. Fresh ones arrive tomorrow morning, or catch up on ones you skipped.";
         if (S.moreState && S.moreState.state === "error") text = S.moreState.text;
         if (S.requestMore) btns.append(h("button", { class: "btn primary", onclick: () => S.requestMore() }, "Generate 5 more topics"));
-        else btns.append(h("a", { class: "btn primary", href: MORE_URL, target: "_blank", rel: "noopener" }, "Generate 5 more topics"));
       }
     } else {
       text = "That's everything from " + niceDate(day.date) + ".";
@@ -875,7 +869,7 @@ main { flex: 1; min-height: 0; position: relative; }
     const root = $("topics"); root.replaceChildren();
     root.append(h("h1", null, "Topics"),
       h("p", { class: "lede" }, "Each morning ten topics are picked from this list. Always means it shows up every day, Rotate means it takes turns, Off means it's skipped."),
-      h("p", { class: "legend" }, "To change topics, open ", h("a", { href: ARTIFACT_URL, target: "_blank", rel: "noopener" }, "SmartScroller on claude.ai"), " and use its Topics tab. The app picks up the change the next morning."));
+      h("p", { class: "legend" }, "Topic changes show up the next morning."));
     const always = prefsPool().filter(t => modeOf(t) === "always").length;
     root.append(h("p", { class: "legend" }, always + " always · " + prefsPool().filter(t => modeOf(t) === "rotate").length + " rotating · " + prefsPool().filter(t => modeOf(t) === "off").length + " off"));
     const grid = h("div", { class: "topic-list" });
@@ -892,7 +886,6 @@ main { flex: 1; min-height: 0; position: relative; }
     root.append(h("h3", { style: "margin:22px 0 6px" }, "What you like"),
       h("p", { class: "legend" }, "Tap More or Less on any video card. Each morning's picks lean towards topics and channels you like and away from ones you don't. Topics set to Always or Off above still win."),
       tl.length || cl.length ? h("div", { class: "likes" }, ...tl, ...cl) : h("p", { class: "legend" }, "No likes yet."));
-    if (S.tasteSyncLink) root.append(S.tasteSyncLink());
     if (S.canEdit) {
       const inp = h("input", { id: "newtopic", placeholder: "Add a topic, e.g. Parenting", maxlength: "32", "aria-label": "New topic" });
       root.append(h("form", { class: "newstash", onsubmit: (e) => { e.preventDefault(); const v = inp.value.trim(); if (!v || prefsPool().some(x => x.toLowerCase() === v.toLowerCase())) return; savePrefs({ pool: [...prefsPool(), v], modes: { ...(S.prefs && S.prefs.modes || {}), [v]: "rotate" } }); inp.value = ""; } },
@@ -1070,7 +1063,7 @@ main { flex: 1; min-height: 0; position: relative; }
       root.append(h("div", { class: "acct" }, h("label", null, "Daily goal (cards seen plus quiz answers)", sel)));
     }
     if (!A) {
-      root.append(h("div", { class: "acct" }, h("p", { style: "margin:0" }, "On claude.ai you're already signed in with your claude.ai account, and your stashes are saved there. Sign in inside the SmartScroller iPhone app to sync your stashes, seen cards and likes between your devices.")));
+      root.append(h("div", { class: "acct" }, h("p", { style: "margin:0" }, "Sign in inside the SmartScroller iPhone app to sync your stashes, seen cards and likes between your devices.")));
       return;
     }
     if (!A.user) {
@@ -1134,7 +1127,7 @@ main { flex: 1; min-height: 0; position: relative; }
     const root = $("create"); if (!root) return;
     const focused = document.activeElement && document.activeElement.id === "makeinput";
     root.replaceChildren();
-    root.append(h("h1", null, "Create"), h("p", { class: "lede" }, "Paste a link to a YouTube video or article, or type any topic you want to learn about. Claude turns it into a short deck of idea cards with the source credited."));
+    root.append(h("h1", null, "Create"), h("p", { class: "lede" }, "Paste a link to a YouTube video or article, or type any topic you want to learn about. SmartScroller turns it into a short deck of idea cards with the source credited."));
     if (S.requestCreate) {
       const ta = h("textarea", { id: "makeinput", maxlength: "500", placeholder: "e.g. https://www.youtube.com/watch?v=… or \u201chow compound interest works\u201d", "aria-label": "Link or topic" });
       ta.value = makeDraft; ta.addEventListener("input", () => { makeDraft = ta.value; });
@@ -1148,8 +1141,7 @@ main { flex: 1; min-height: 0; position: relative; }
         } }, ta, h("div", { class: "row" }, h("span", { class: "resultcount" }, "Links, articles or a topic. Up to 500 characters."), go)));
       if (focused) setTimeout(() => { const i = $("makeinput"); if (i) i.focus(); }, 0);
     } else {
-      root.append(h("div", { class: "makeform" }, h("p", { style: "margin:0" }, "Making new cards happens on claude.ai, where Claude can do the work. Your finished creations show up here on their own."),
-        h("div", { class: "row" }, h("a", { class: "btn primary", href: CREATE_URL, target: "_blank", rel: "noopener" }, "Create on claude.ai"))));
+      root.append(h("div", { class: "makeform" }, h("p", { style: "margin:0" }, "Making your own cards isn't open to everyone yet. Finished creations show up here on their own.")));
     }
     const list = h("div", { style: "display:flex;flex-direction:column;gap:8px;margin-top:6px" });
     if (!S.made.length) list.append(h("div", { class: "empty" }, "Nothing created yet. Your decks will appear here."));
@@ -1293,7 +1285,6 @@ main { flex: 1; min-height: 0; position: relative; }
   status("");
 
   S.embed = true;
-  const ARTIFACT_URL = "https://claude.ai/artifact/CnHRKiHqRSBUT7MXVTp8JH";
   async function getJSON(path) { const r = await fetch(path, { cache: "no-cache" }); if (!r.ok) throw new Error(r.status); return r.json(); }
   const dayCache = {};
   function sig(d) { return d ? d.date + "|" + (d.generatedAt || "") + "|" + (d.updatedAt || "") + "|" + (Array.isArray(d.topics) ? d.topics.length : "x") : ""; }
@@ -1482,14 +1473,6 @@ main { flex: 1; min-height: 0; position: relative; }
     } else if (A.user) pull();
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && A.user) pull(); else if (A.user) { clearTimeout(pushTimer); push(); } });
   })();
-  S.tasteSyncLink = () => {
-    const n = Object.keys(S.taste).length;
-    if (!n) return null;
-    const enc = btoa(unescape(encodeURIComponent(JSON.stringify(S.taste)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-    return h("p", { class: "legend" }, "Likes you tap here stay on this phone until you send them. ",
-      h("a", { href: ARTIFACT_URL + "#taste=" + enc, target: "_blank", rel: "noopener" }, "Send my " + n + " like" + (n > 1 ? "s" : "") + " to claude.ai"),
-      " so tomorrow's picks use them.");
-  };
   load();
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") load(); });
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});

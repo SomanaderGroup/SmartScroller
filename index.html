@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.youtube.com https://s.ytimg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://hzxokgpavnmbqhnkoyfb.supabase.co; frame-src https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1361,7 +1362,7 @@ main { flex: 1; min-height: 0; position: relative; }
     };
     A.joinWaitlist = async (email) => {
       try {
-        const r = await fetch(SB_URL + "/rest/v1/waitlist", { method: "POST", headers: { apikey: SB_KEY, "Content-Type": "application/json", Prefer: "resolution=ignore-duplicates,return=minimal" }, body: JSON.stringify({ email }) });
+        const r = await fetch(SB_URL + "/rest/v1/rpc/join_waitlist", { method: "POST", headers: { apikey: SB_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ addr: email }) });
         if (r.ok || r.status === 409) return {};
         return { error: r.status === 400 ? "That email doesn't look right." : "Couldn't add you just now. Try again later." };
       } catch (e) { return { error: "Couldn't reach the server. Check your connection." }; }

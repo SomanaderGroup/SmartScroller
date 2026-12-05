@@ -24,15 +24,22 @@ returns json language sql stable security definer set search_path = '' as $$
 $$;
 grant execute on function public.signup_status() to anon, authenticated;
 
--- 3. Waitlist: anyone can add their email; nobody can read the list through the app
+-- 3. Waitlist: anyone can add their email through join_waitlist(); nobody can read the list through the app
 create table if not exists public.waitlist (
   email text primary key check (email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$' and char_length(email) <= 200),
   created_at timestamptz not null default now()
 );
 alter table public.waitlist enable row level security;
 drop policy if exists "anyone can join" on public.waitlist;
-create policy "anyone can join" on public.waitlist for insert to anon, authenticated with check (true);
-grant insert on public.waitlist to anon, authenticated;
+revoke all on public.waitlist from anon, authenticated;
+create or replace function public.join_waitlist(addr text)
+returns void language plpgsql security definer set search_path = '' as $$
+begin
+  insert into public.waitlist (email) values (lower(trim(addr))) on conflict do nothing;
+end; $$;
+revoke execute on function public.join_waitlist(text) from public;
+grant execute on function public.join_waitlist(text) to anon, authenticated;
+-- (harden.sql adds a 2,000-entry limit and other safety settings: run it after this file.)
 
 notify pgrst, 'reload schema';
 

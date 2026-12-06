@@ -1,7 +1,8 @@
 name: Daily cards check
 
-# Confirms today's cards (Sydney date) have been published, then tells the
-# uptime monitor all is well. If no signal arrives, the monitor emails an alert.
+# Cards are queued a few days ahead. This confirms today and the next two days
+# (Sydney dates) are ready, then tells the uptime monitor all is well. If the
+# queue drops below 2 days ahead, no signal is sent and the monitor emails an alert.
 on:
   push:
     branches: [main]
@@ -19,21 +20,34 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Check today's cards
+      - name: Check the card queue (today plus the next 2 days)
         run: |
           python3 - <<'PY'
           import json, sys, datetime, zoneinfo
-          today = datetime.datetime.now(zoneinfo.ZoneInfo("Australia/Sydney")).date().isoformat()
-          path = f"data/days/{today}.json"
+          today = datetime.datetime.now(zoneinfo.ZoneInfo("Australia/Sydney")).date()
+          problems = []
+          for ahead in range(3):
+              day = (today + datetime.timedelta(days=ahead)).isoformat()
+              try:
+                  data = json.load(open(f"data/days/{day}.json"))
+              except FileNotFoundError:
+                  problems.append(f"{day}: no cards yet"); continue
+              topics = data.get("topics", [])
+              short = [t.get("topic") for t in topics if len(t.get("cards", [])) < 5]
+              if len(topics) < 10 or short:
+                  problems.append(f"{day}: {len(topics)} topics, topics with fewer than 5 cards: {short}")
+              else:
+                  print(f"{day}: {len(topics)} topics, all with 5+ cards")
           try:
-              day = json.load(open(path))
-          except FileNotFoundError:
-              sys.exit(f"No cards yet for {today}")
-          topics = day.get("topics", [])
-          short = [t.get("topic") for t in topics if len(t.get("cards", [])) < 5]
-          if len(topics) < 10 or short:
-              sys.exit(f"{today}: {len(topics)} topics, topics with fewer than 5 cards: {short}")
-          print(f"{today}: {len(topics)} topics, all with 5+ cards")
+              listed = set(json.load(open("data/index.json")).get("dates", []))
+          except Exception:
+              listed = set()
+          if today.isoformat() not in listed:
+              problems.append(f"{today}: missing from data/index.json")
+          queued = sorted(f[:-5] for f in __import__("os").listdir("data/days") if f.endswith(".json") and f[:-5] > today.isoformat())
+          print(f"Days queued ahead: {len(queued)} {queued}")
+          if problems:
+              sys.exit("Card queue is running low:\n" + "\n".join(problems))
           PY
       - name: Tell the monitor all is well
         env:

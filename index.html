@@ -347,6 +347,8 @@ main { flex: 1; min-height: 0; position: relative; }
     review: store("tenfold.review") || {},
     activity: store("tenfold.activity") || {},
     watch: store("tenfold.watch") || {},   // {videoId: {t seconds, d duration, pct 0-100, done, at}}
+    mixDay: null,         // safety net: today's mix of unfinished topics from earlier days, when today's cards are missing
+    queued: 0,            // days ready but not yet released (shown to the owner only)
     embed: false,         // true where the in-app YouTube player can run (iPhone app)   // {YYYY-MM-DD: {cards, quiz}}   // {cardId: {box 1-5, due YYYY-MM-DD, right, wrong, last}}   // {coverId: {v: 1|-1, topic, channel, at}}
     saveTaste: null,      // function that syncs taste to the page database, when this view can
     account: null,        // optional sign-in and sync (iPhone app): {user, profile, status, signIn, signUp, signOut, saveProfile, changed}
@@ -356,6 +358,12 @@ main { flex: 1; min-height: 0; position: relative; }
   // ---------- daily goal and streak ----------
   function todayKey() { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   function dayKey(offset) { const d = new Date(); d.setDate(d.getDate() - offset); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  // cards are queued a few days ahead; each day only appears once its Sydney date arrives
+  function sydneyToday() {
+    try { const p = {}; new Intl.DateTimeFormat("en-AU", { timeZone: "Australia/Sydney", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date()).forEach(x => p[x.type] = x.value); if (p.year && p.month && p.day) return p.year + "-" + p.month + "-" + p.day; } catch (e) {}
+    return todayKey();
+  }
+  function released(date) { return String(date) <= sydneyToday(); }
   function goal() { return (S.account && S.account.profile && S.account.profile.daily_goal) || store("tenfold.goal") || 10; }
   function done(k) { const a = S.activity[k]; return a ? (a.cards || 0) + (a.quiz || 0) : 0; }
   function streak() {
@@ -464,8 +472,29 @@ main { flex: 1; min-height: 0; position: relative; }
 
   function madeDay(m) { return m && m.status === "done" && m.topic && Array.isArray(m.topic.cards) ? { date: "my-" + m.id, made: true, title: m.topic.topic, topics: [m.topic] } : null; }
   function madeDays() { return S.made.map(madeDay).filter(Boolean); }
-  function findDay(date) { return S.days.find(d => d.date === date) || madeDays().find(d => d.date === date) || null; }
-  function currentDay() { return findDay(S.dayId) || S.days[0] || null; }
+  function findDay(date) { return S.days.find(d => d.date === date) || madeDays().find(d => d.date === date) || (S.mixDay && S.mixDay.date === date ? S.mixDay : null); }
+  function currentDay() { return findDay(S.dayId) || S.mixDay || S.days[0] || null; }
+  function todayId() { return S.mixDay ? S.mixDay.date : S.days[0] ? S.days[0].date : null; }
+  // safety net: if today's cards haven't arrived, today shows a steady mix of topics from earlier days you haven't finished
+  const MIX_SIZE = 10;
+  function refreshMix() {
+    const today = sydneyToday();
+    if (!S.days.length || S.days[0].date >= today) { S.mixDay = null; return; }
+    const past = S.days.filter(d => Array.isArray(d.topics) && d.date < today);
+    const find = (date, name) => { const d = past.find(x => x.date === date); const t = d && d.topics.find(x => x.topic === name); return t ? { d, t } : null; };
+    const saved = store("tenfold.mix");
+    let picks = saved && saved.date === today && Array.isArray(saved.picks) ? saved.picks.map(p => find(p[0], p[1])).filter(Boolean) : [];
+    if (!picks.length) {
+      let seed = 7; for (const ch of today) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+      const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+      const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+      const all = []; past.forEach(d => d.topics.forEach(t => all.push({ d, t })));
+      picks = [...shuffle(all.filter(x => !topicSeen(x.d, x.t))), ...shuffle(all.filter(x => topicSeen(x.d, x.t)))].slice(0, MIX_SIZE);
+      if (picks.length) store("tenfold.mix", { date: today, picks: picks.map(x => [x.d.date, x.t.topic]) });
+    }
+    S.mixDay = picks.length ? { date: today, mix: true, topics: picks.map(x => x.t), from: picks.map(x => x.d) } : null;
+  }
+  function posKey(day) { return "tenfold.pos." + (day.mix ? "mix-" : "") + day.date; }
   function cardId(day, t, i) { return day.date + "_" + slug(t.topic) + "_" + i; }
   function coverId(day, t) { return day.date + "_" + slug(t.topic) + "_cover"; }
   function topicIds(day, t) { return [coverId(day, t), ...(Array.isArray(t.cards) ? t.cards : []).map((c, i) => cardId(day, t, i))]; }
@@ -476,7 +505,7 @@ main { flex: 1; min-height: 0; position: relative; }
     let seen = 0; day.topics.forEach(t => { if (topicSeen(day, t)) seen++; });
     return { seen, total: day.topics.length };
   }
-  function isLatest(day) { return !!(S.days[0] && day && !day.made && S.days[0].date === day.date); }
+  function isLatest(day) { return !!(day && !day.made && (day.mix || (!S.mixDay && S.days[0] && S.days[0].date === day.date))); }
   function srcUrl(u) { return /^https:\/\/[^\s]+$/.test(u || "") ? u : null; }
 
   // ---------- feed ----------
@@ -499,8 +528,8 @@ main { flex: 1; min-height: 0; position: relative; }
     }
     const seenBefore = new Set(S.seen);
     const latest = isLatest(day);
-    const entries = day.topics.map(t => ({ t, d: day, back: false }));
-    if (latest && !day.made) comebacks(day).forEach(x => entries.push(x));
+    const entries = day.mix ? day.topics.map((t, i) => ({ t, d: day.from[i], back: false })) : day.topics.map(t => ({ t, d: day, back: false }));
+    if (latest && !day.made && !day.mix) comebacks(day).forEach(x => entries.push(x));
     const topics = entries;
     entries.forEach(({ t, d: td, back }, ti) => {
       const hu = hue(t.topic), v = t.video || {}, src = t.source || {}, url = ytUrl(v.id) || srcUrl(src.url), cards = Array.isArray(t.cards) ? t.cards : [];
@@ -513,7 +542,7 @@ main { flex: 1; min-height: 0; position: relative; }
       // cover
       const cid = coverId(td, t);
       const cover = h("article", { class: "card cover" + (seenBefore.has(cid) ? " seen" : ""), style: "--hue:" + hu },
-        h("div", { class: "meta" }, h("span", { class: "topic" }, day.made ? "Your creation" : back ? "Back for another go" : (ti + 1) + " / " + day.topics.length), seenBefore.has(cid) ? seenMark() : null, h("span", { class: "kind" }, back ? "From " + niceDate(td.date) : isVideo ? (latest ? "Today's video" : "Video") : (src.kind || "Source"))),
+        h("div", { class: "meta" }, h("span", { class: "topic" }, day.made ? "Your creation" : back ? "Back for another go" : (ti + 1) + " / " + day.topics.length), seenBefore.has(cid) ? seenMark() : null, h("span", { class: "kind" }, back || day.mix ? "From " + niceDate(td.date) : isVideo ? (latest ? "Today's video" : "Video") : (src.kind || "Source"))),
         h("div", { class: "body" },
           h("div", { class: "topicbig" }, t.topic),
           h("h2", null, isVideo ? (v.title || "Untitled video") : (src.title || v.title || t.topic)),
@@ -556,7 +585,7 @@ main { flex: 1; min-height: 0; position: relative; }
     pushSlide(endCard(day), { topicIndex: entries.length - 1, id: null, end: true });
     paintStashButtons(); paintTaste(); paintRail(); observe();
     if (applyJump()) return;
-    const resume = store("tenfold.pos." + day.date);
+    const resume = store(posKey(day));
     if (resume && resume > 0 && resume < slides.length) requestAnimationFrame(() => slides[resume].el.scrollIntoView({ behavior: "instant", block: "start" }));
   }
   // ---------- in-app video player (YouTube IFrame Player API) ----------
@@ -670,9 +699,15 @@ main { flex: 1; min-height: 0; position: relative; }
     const earlier = S.days.filter(d => d.date < day.date && Array.isArray(d.topics));
     const unseenEarlier = earlier.reduce((a, d) => a + d.topics.filter(t => !topicSeen(d, t)).length, 0);
     let text;
+    if (day.mix) {
+      btns.append(h("button", { class: "btn primary", onclick: luckyDip }, "Lucky dip"));
+      btns.append(h("button", { class: "btn", onclick: () => setView("stashes") }, "Open Stashes" + (saved ? " (" + saved + ")" : "")));
+      return h("article", { class: "card end", style: "--hue:150" }, h("div", { class: "body" }, h("h2", null, "That's today's mix."),
+        h("p", null, "Today's topics are a mix of ones from earlier days that you hadn't finished. New topics will appear here as soon as they're ready."), btns));
+    }
     if (day.made) {
       text = "That's every card from \u201c" + day.title + "\u201d. Make another, or head back to today's topics.";
-      btns.append(h("button", { class: "btn primary", onclick: () => pickDay(S.days[0] ? S.days[0].date : null) }, "Back to today"));
+      btns.append(h("button", { class: "btn primary", onclick: () => pickDay(todayId()) }, "Back to today"));
       btns.append(h("button", { class: "btn", onclick: () => setView("create") }, "Create more"));
       return h("article", { class: "card end", style: "--hue:150" }, h("div", { class: "body" }, h("h2", null, "End of your creation."), h("p", null, text), btns));
     }
@@ -686,7 +721,7 @@ main { flex: 1; min-height: 0; position: relative; }
       }
     } else {
       text = "That's everything from " + niceDate(day.date) + ".";
-      btns.append(h("button", { class: "btn primary", onclick: () => pickDay(S.days[0].date) }, "Back to today"));
+      btns.append(h("button", { class: "btn primary", onclick: () => pickDay(todayId()) }, "Back to today"));
     }
     if (unseenHere) btns.append(h("button", { class: "btn", onclick: () => jumpToUnseen(day) }, "Jump to " + unseenHere + " unseen topic" + (unseenHere > 1 ? "s" : "") + " above"));
     if (unseenEarlier) btns.append(h("button", { class: "btn", onclick: () => { const d = earlier.find(d => d.topics.some(t => !topicSeen(d, t))); if (d) openAt(d.date, d.topics.findIndex(t => !topicSeen(d, t))); } }, "Catch up: " + unseenEarlier + " unseen topic" + (unseenEarlier > 1 ? "s" : "") + " from earlier days"));
@@ -735,7 +770,7 @@ main { flex: 1; min-height: 0; position: relative; }
         if (e.isIntersecting && e.intersectionRatio > 0.6) {
           cur = +e.target.dataset.i; const s = slides[cur];
           if (s && s.id && !S.seen.has(s.id)) { S.seen.add(s.id); store("tenfold.seen", [...S.seen].slice(-3000)); changed("seen"); bump("cards"); }
-          const day = currentDay(); if (day) store("tenfold.pos." + day.date, cur);
+          const day = currentDay(); if (day) store(posKey(day), cur);
           paintRail();
         }
       });
@@ -1262,17 +1297,19 @@ main { flex: 1; min-height: 0; position: relative; }
     const close = () => scrim.remove();
     const list = h("div", { style: "display:flex;flex-direction:column;gap:6px" });
     function paint() {
-      list.replaceChildren(...S.days.map((d, i) => {
+      const mixRow = S.mixDay ? [h("button", { class: "dayrow", "aria-current": (currentDay() || {}).mix ? "true" : "false", onclick: () => { close(); pickDay(S.mixDay.date); } },
+        h("span", { class: "d" }, "Today"), h("span", { class: "t" }, "A mix of topics you haven't finished"))] : [];
+      list.replaceChildren(...mixRow, ...S.days.map((d, i) => {
         const pr = dayProgress(d);
         const names = Array.isArray(d.topics) ? d.topics.map(t => t.topic).join(" · ") : "Tap to load";
         return h("button", { class: "dayrow", "aria-current": d.date === (currentDay() || {}).date ? "true" : "false", onclick: () => { close(); pickDay(d.date); } },
-          h("span", { class: "d" }, i === 0 ? "Today" : niceDate(d.date)),
+          h("span", { class: "d" }, i === 0 && !S.mixDay ? "Today" : niceDate(d.date)),
           h("span", { class: "t" }, names),
           pr ? h("span", { class: "p" + (pr.seen === pr.total ? " all" : "") }, pr.seen + "/" + pr.total) : null);
       }));
     }
     const sheet = h("div", { class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": "Choose a day" },
-      h("h3", null, "Past days"), h("p", { class: "sub" }, S.days.length + " day" + (S.days.length === 1 ? "" : "s") + " so far. The number shows topics you've finished."),
+      h("h3", null, "Past days"), h("p", { class: "sub" }, S.days.length + " day" + (S.days.length === 1 ? "" : "s") + " so far. The number shows topics you've finished." + (S.queued ? " " + S.queued + " more day" + (S.queued === 1 ? " is" : "s are") + " ready and waiting." : "")),
       list, h("button", { class: "btn", style: "align-self:flex-end", onclick: close }, "Close"));
     const scrim = h("div", { class: "scrim", onclick: (e) => { if (e.target === scrim) close(); } }, sheet);
     scrim.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
@@ -1305,17 +1342,20 @@ main { flex: 1; min-height: 0; position: relative; }
     if (loading) return; loading = true;
     try {
       const idx = await getJSON("data/index.json");
-      const dates = (Array.isArray(idx.dates) ? idx.dates : []).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().reverse();
-      const before = sig(S.days[0]);
+      const dates = (Array.isArray(idx.dates) ? idx.dates : []).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && released(d)).sort().reverse();
+      const before = sig(S.days[0]) + "|" + (S.mixDay ? S.mixDay.date : "");
       const old = {}; S.days.forEach(d => old[d.date] = d);
       S.days = dates.map(d => old[d] || { date: d, topics: null });
       for (const k in dayCache) delete dayCache[k];
       // always refresh the newest two days; others load when opened
       await Promise.all(S.days.slice(0, 2).map(d => S.loadDay(d.date)));
-      const prevLatest = before.split("|")[0];
-      if (!S.dayId || S.dayId === prevLatest || !S.days.some(d => d.date === S.dayId)) S.dayId = S.days[0] ? S.days[0].date : null;
+      // today's cards missing: load recent days so the safety-net mix has topics to pick from
+      if (S.days[0] && S.days[0].date < sydneyToday()) await Promise.all(S.days.slice(0, 14).map(d => S.loadDay(d.date)));
+      refreshMix();
+      const prevLatest = before.split("|")[0], prevMix = before.split("|").pop();
+      if (!S.dayId || S.dayId === prevLatest || S.dayId === prevMix || !findDay(S.dayId)) S.dayId = todayId();
       status("");
-      if (sig(S.days[0]) !== before || !slides.length) { renderDatePick(); renderFeed(); }
+      if (sig(S.days[0]) + "|" + (S.mixDay ? S.mixDay.date : "") !== before || !slides.length) { renderDatePick(); renderFeed(); }
     } catch (e) {
       status(S.days.length ? "Offline. Showing the cards saved on this phone." : "You're offline and no cards are saved on this phone yet.");
     }

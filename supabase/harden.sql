@@ -11,10 +11,13 @@ revoke all on public.waitlist from anon, authenticated;
 alter table public.user_state add column if not exists review jsonb not null default '{}';
 alter table public.user_state add column if not exists activity jsonb not null default '{}';
 alter table public.user_state add column if not exists watch jsonb not null default '{}';
+alter table public.user_state add column if not exists gami jsonb not null default '{}';
+alter table public.user_state add column if not exists journal jsonb not null default '{}';
 alter table public.user_state drop constraint if exists user_state_size_limit;
 alter table public.user_state add constraint user_state_size_limit check (
   pg_column_size(stash) < 2000000 and pg_column_size(seen) < 2000000 and pg_column_size(taste) < 500000
   and pg_column_size(review) < 2000000 and pg_column_size(activity) < 500000 and pg_column_size(watch) < 1000000
+  and pg_column_size(gami) < 1000000 and pg_column_size(journal) < 500000
 ) not valid;
 alter table public.profiles drop constraint if exists profiles_interests_limit;
 alter table public.profiles add constraint profiles_interests_limit check (cardinality(interests) <= 50) not valid;

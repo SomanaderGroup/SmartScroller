@@ -244,6 +244,56 @@ main { flex: 1; min-height: 0; position: relative; }
 .stats3 span { font-size: .72rem; color: var(--muted); }
 .status { font-family: var(--f-mono); font-size: .7rem; color: var(--muted); padding-block: 0 6px; }
 
+/* my learning: sparks, badges, wins */
+.page h2.sec { font-size: 1.15rem; letter-spacing: -.01em; margin: 10px 0 -6px; display: flex; align-items: baseline; gap: 10px; }
+.page h2.sec .count { font-family: var(--f-mono); font-size: .68rem; font-weight: 500; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.badge { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 8px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3px; }
+.badge b { font-size: .8rem; line-height: 1.2; }
+.badge span { font-size: .68rem; color: var(--muted); line-height: 1.3; font-family: var(--f-read); }
+.badge i { font-style: normal; font-family: var(--f-mono); font-size: .6rem; color: var(--muted); margin-top: auto; padding-top: 2px; }
+.badge.on i { color: var(--accent); }
+.badge-art { width: 50px; height: 56px; display: block; color: var(--muted); }
+.badge-art svg { width: 100%; height: 100%; overflow: visible; }
+.badge-art .fr { fill: var(--raised); stroke: var(--line); stroke-width: 1.2; }
+.badge-art .bk1, .badge-art .bk2 { fill: var(--raised); stroke: var(--line); stroke-width: 1; opacity: .8; }
+.badge-art .ab { font-family: var(--f-mono); font-size: 8px; font-weight: 500; fill: currentColor; letter-spacing: .04em; }
+.badge-art.on { color: #ffffff; }
+.badge-art.on .fr { fill: #2b54e0; stroke: #2b54e0; }
+.badge-art.on .bk1 { fill: #6d8bf0; stroke: #6d8bf0; opacity: 1; }
+.badge-art.on .bk2 { fill: #a9bcf7; stroke: #a9bcf7; opacity: 1; }
+.badge:not(.on) .badge-art { opacity: .7; }
+.seg { display: flex; gap: 4px; background: var(--raised); border: 1px solid var(--line); border-radius: 11px; padding: 3px; overflow-x: auto; }
+.seg button { flex: 1; white-space: nowrap; border: 0 !important; background: none; padding: 7px 8px; border-radius: 8px; font-size: .8rem; font-weight: 500; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(19,29,42,.12); }
+.wins { display: flex; flex-direction: column; gap: 12px; }
+.recap { background: #2b54e0; color: #ffffff; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px; box-shadow: var(--shadow); }
+.recap .kick { margin: 0; font-family: var(--f-mono); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+.recap .nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.recap .nums b { display: block; font-size: 1.15rem; }
+.recap .nums span { font-size: .7rem; opacity: .85; }
+.recap p { margin: 0; font-size: .85rem; line-height: 1.45; font-family: var(--f-read); }
+.recap .legend { color: rgba(255,255,255,.85); }
+.journal textarea { font: inherit; font-size: 1rem; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); resize: vertical; font-family: var(--f-read); }
+.pastj summary { cursor: pointer; font-size: .85rem; font-weight: 500; padding: 6px 0; }
+.jentry { border-top: 1px solid var(--line); padding: 10px 0; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.jentry p { margin: 0; font-family: var(--f-read); font-size: .9rem; line-height: 1.45; }
+.learnt { display: flex; flex-direction: column; gap: 6px; }
+.learnt details { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid hsl(var(--hue) 60% 50%); border-radius: 12px; padding: 10px 12px; }
+.learnt summary { cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; list-style: none; }
+.learnt summary::-webkit-details-marker { display: none; }
+.learnt .tp { font-family: var(--f-mono); font-size: .62rem; letter-spacing: .06em; text-transform: uppercase; color: hsl(var(--hue) 55% var(--chip-l)); }
+.learnt summary b { grid-column: 1; font-size: .92rem; line-height: 1.3; }
+.learnt .when { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: .72rem; color: var(--muted); }
+.learnt ol { margin: 8px 0; padding-left: 20px; font-family: var(--f-read); font-size: .86rem; line-height: 1.45; }
+.learnt details > .btn { margin-top: 4px; }
+.areas { display: flex; flex-direction: column; gap: 6px; }
+.area { display: grid; grid-template-columns: minmax(90px, 34%) 1fr 32px; gap: 8px; align-items: center; font-size: .8rem; }
+.area i { height: 10px; background: var(--raised); border-radius: 5px; overflow: hidden; }
+.area u { display: block; height: 100%; background: hsl(var(--hue) 60% 52%); border-radius: 5px; }
+.area b { text-align: right; font-family: var(--f-mono); font-size: .72rem; }
+@media (max-width: 420px) { .recap .nums b { font-size: 1rem; } }
+
 @media (prefers-reduced-motion: no-preference) {
   .feed { scroll-behavior: smooth; }
   .sheet { animation: up .22s ease-out; }
@@ -366,18 +416,15 @@ main { flex: 1; min-height: 0; position: relative; }
   function released(date) { return String(date) <= sydneyToday(); }
   function goal() { return (S.account && S.account.profile && S.account.profile.daily_goal) || store("tenfold.goal") || 10; }
   function done(k) { const a = S.activity[k]; return a ? (a.cards || 0) + (a.quiz || 0) : 0; }
-  function streak() {
-    let n = 0, i = done(todayKey()) >= goal() ? 0 : 1;   // today counts once met, otherwise start from yesterday
-    for (; i < 400; i++) { if (done(dayKey(i)) >= goal()) n++; else break; }
-    return n;
-  }
+  function streak() { return streakFrom(done(todayKey()) >= goal() ? 0 : 1); }   // today counts once met, otherwise start from yesterday
   function bump(kind) {
     const k = todayKey(), a = S.activity[k] || { cards: 0, quiz: 0 };
     const before = (a.cards || 0) + (a.quiz || 0);
     a[kind] = (a[kind] || 0) + 1; S.activity[k] = a;
+    const mo = monRec(k); mo[kind] = (mo[kind] || 0) + 1; store("tenfold.gami", S.gami);
     const keys = Object.keys(S.activity).sort(); while (keys.length > 120) delete S.activity[keys.shift()];
     store("tenfold.activity", S.activity); changed("activity");
-    if (before < goal() && before + 1 >= goal()) toast("Daily goal reached! " + streak() + "-day streak");
+    if (before < goal() && before + 1 >= goal()) { spark(10); saveGami(); toast("Daily goal reached! +10 Sparks, " + streak() + "-day streak"); }
     paintGoal();
   }
   function paintGoal() {
@@ -387,6 +434,423 @@ main { flex: 1; min-height: 0; position: relative; }
     r.classList.toggle("met", n >= g);
     $("goaltext").textContent = n >= g ? "\u2713" : n + "/" + g;
     r.setAttribute("aria-label", "Daily goal: " + n + " of " + g + " today. " + streak() + "-day streak.");
+  }
+
+  // ---------- sparks, badges, learning time and wins ----------
+  // Sparks reward learning, not hours: new cards read (3+ seconds), finished topics, quiz answers,
+  // minutes of video actually played in the app, and the daily goal. At most SPARK_CAP a day.
+  const SPARK_CAP = 150, VIDEO_MAX = 20, FIN_DETAIL = 400;
+  const FOUNDING_UNTIL = "";   // last founding sign-up date (YYYY-MM-DD), to set once the first 50 is passed
+  S.gami = Object.assign({ months: {}, badges: {}, fin: {}, firsts: {}, qrun: 0, qbest: 0, best: 0 }, store("tenfold.gami") || {});
+  S.journal = store("tenfold.journal") || {};   // {"W:2026-12-07" | "M:2026-12": {learnt, next, at}}
+  S.playing = false;
+  function monthKey(k) { return String(k || todayKey()).slice(0, 7); }
+  function dayRec(k) { k = k || todayKey(); return S.activity[k] || (S.activity[k] = { cards: 0, quiz: 0 }); }
+  function monRec(k) { const m = monthKey(k); return S.gami.months[m] || (S.gami.months[m] = {}); }
+  function addStat(field, n) { const d = dayRec(), m = monRec(); d[field] = (d[field] || 0) + n; m[field] = (m[field] || 0) + n; }
+  function spark(n) { const room = Math.max(0, SPARK_CAP - (dayRec().sparks || 0)), g = Math.min(n, room); if (g > 0) addStat("sparks", g); return g; }
+  let gamiTimer = null;
+  function saveGami(now) {
+    clearTimeout(gamiTimer);
+    const go = () => { store("tenfold.gami", S.gami); store("tenfold.activity", S.activity); changed("gami"); checkBadges(); };
+    if (now) go(); else gamiTimer = setTimeout(go, 800);
+  }
+  function lifetime(f) { return Object.values(S.gami.months).reduce((a, m) => a + ((m && m[f]) || 0), 0); }
+  function fmtDur(sec) { const m = Math.round((sec || 0) / 60); return m < 60 ? m + " min" : Math.floor(m / 60) + " h " + String(m % 60).padStart(2, "0") + " min"; }
+
+  // a topic counts as finished once all of its cards have been seen
+  function finishTopic(day, t, live) {
+    if (!day || !t || !Array.isArray(t.cards)) return false;
+    const key = coverId(day, t);
+    if (S.gami.fin[key] || !topicIds(day, t).every(id => S.seen.has(id))) return false;
+    S.gami.fin[key] = { at: live || String(day.date).startsWith("my-") || !released(day.date) ? todayKey() : day.date, date: day.date, topic: t.topic,
+      title: (t.video || {}).title || (t.source || {}).title || "", cards: t.cards.map(c => c.title || String(c.body || "").slice(0, 80)) };
+    const keys = Object.keys(S.gami.fin);
+    if (keys.length > FIN_DETAIL) keys.sort((a, b) => (S.gami.fin[a].at || "").localeCompare(S.gami.fin[b].at || "")).slice(0, keys.length - FIN_DETAIL)
+      .forEach(k => { const f = S.gami.fin[k]; delete f.cards; delete f.title; });
+    if (live) { addStat("topics", 1); spark(5); }
+    return true;
+  }
+  // catch up on topics finished before Sparks existed (no Sparks for those, but they count for badges and "What I learnt")
+  function catchUpFinished() {
+    let n = 0;
+    S.days.forEach(d => { if (Array.isArray(d.topics)) d.topics.forEach(t => { if (finishTopic(d, t, false)) n++; }); });
+    if (n) saveGami(true);
+  }
+
+  // cards: a new card earns a Spark once it has been on screen for 3 seconds
+  let dwellTimer = null;
+  function cardShown(s, isNew) {
+    clearTimeout(dwellTimer);
+    if (!s || !s.id || !isNew) return;
+    const day = currentDay(), t = day && Array.isArray(day.topics) ? day.topics[s.topicIndex] : null;
+    if (t) { const m = monRec(); m.areas = m.areas || {}; m.areas[t.topic] = (m.areas[t.topic] || 0) + 1; }
+    if (t && finishTopic(day, t, true)) { saveGami(); toast("Topic finished: " + t.topic + " (+5 Sparks)"); }
+    dwellTimer = setTimeout(() => {
+      if (slides[cur] !== s || S.view !== "today" || document.hidden) return;
+      spark(1);
+      if (new Date().getHours() < 7 && !dayRec().dawn) { dayRec().dawn = 1; addStat("dawnDays", 1); }
+      saveGami();
+    }, 3000);
+  }
+  function quizSparks(ok) {
+    spark(ok ? 2 : 1);
+    if (ok) { addStat("right", 1); S.gami.qrun = (S.gami.qrun || 0) + 1; S.gami.qbest = Math.max(S.gami.qbest || 0, S.gami.qrun); }
+    else S.gami.qrun = 0;
+    saveGami();
+  }
+  // videos: only time actually played inside the app counts; skipping ahead doesn't
+  const vLast = {};
+  function videoTick(id, ct, dur) {
+    const prev = vLast[id]; vLast[id] = ct;
+    if (prev == null) return;
+    const dt = ct - prev;
+    if (!(dt > 0 && dt <= 2.6)) return;
+    const w = S.watch[id] || (S.watch[id] = {});
+    w.ps = Math.round(((w.ps || 0) + dt) * 10) / 10;
+    addStat("vsec", dt);
+    const mins = Math.min(VIDEO_MAX, Math.floor(w.ps / 60)), owed = mins - (w.spm || 0);
+    if (owed > 0) { w.spm = mins; spark(owed); }
+    if (dur > 30 && w.ps >= dur * 0.9 && !w.fin) { w.fin = 1; addStat("vids", 1); spark(5); toast("Video finished (+5 Sparks)"); }
+    saveGami();
+  }
+  function videoPause(id) { delete vLast[id]; }
+
+  // learning time: minutes the app is on screen and in use (the clock stops after 60 seconds without a tap or swipe)
+  let lastAct = Date.now(), clockTicks = 0;
+  ["pointerdown", "keydown", "wheel", "touchstart", "scroll"].forEach(ev => document.addEventListener(ev, () => { lastAct = Date.now(); }, { passive: true, capture: true }));
+  setInterval(() => {
+    if (document.hidden || (!S.playing && Date.now() - lastAct > 60000)) return;
+    addStat("lsec", 5);
+    if (++clockTicks % 6 === 0) saveGami();
+  }, 5000);
+
+  // ---------- weeks and months ----------
+  function keyOf(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function mondayOf(k) { const d = new Date((k || todayKey()) + "T12:00:00"); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return keyOf(d); }
+  function shiftDay(k, n) { const d = new Date(k + "T12:00:00"); d.setDate(d.getDate() + n); return keyOf(d); }
+  function periodDays(p) {   // p = "W:YYYY-MM-DD" (a Monday) or "M:YYYY-MM"
+    const out = [];
+    if (p.startsWith("W:")) { for (let i = 0; i < 7; i++) out.push(shiftDay(p.slice(2), i)); }
+    else { let k = p.slice(2) + "-01"; while (k.slice(0, 7) === p.slice(2)) { out.push(k); k = shiftDay(k, 1); } }
+    return out;
+  }
+  function periodLabel(p) {
+    if (p.startsWith("W:")) return "Week of " + new Date(p.slice(2) + "T12:00:00").toLocaleDateString("en-AU", { day: "numeric", month: "short" });
+    return new Date(p.slice(2) + "-15T12:00:00").toLocaleDateString("en-AU", { month: "long", year: "numeric" });
+  }
+  function periodStats(p) {
+    const days = periodDays(p), inDays = new Set(days), s = { sparks: 0, lsec: 0, vsec: 0, cards: 0, quiz: 0, right: 0, vids: 0, topics: 0 };
+    const m = p.startsWith("M:") && S.gami.months[p.slice(2)];
+    if (m) Object.keys(s).forEach(f => s[f] = m[f] || 0);
+    else days.forEach(k => { const a = S.activity[k]; if (a) Object.keys(s).forEach(f => s[f] += a[f] || 0); });
+    const fins = Object.values(S.gami.fin).filter(f => inDays.has(f.at));
+    s.topics = Math.max(s.topics, fins.length);
+    s.fins = fins.sort((a, b) => (b.at || "").localeCompare(a.at || ""));
+    const defs = badgeDefs();
+    s.badges = Object.entries(S.gami.badges).filter(([, d]) => inDays.has(d)).map(([k]) => (defs.find(b => b.id === k) || {}).name).filter(Boolean);
+    s.saved = S.stash.items.filter(x => x.savedAt && inDays.has(keyOf(new Date(x.savedAt)))).slice(0, 3).map(x => x.title || String(x.body || "").slice(0, 80));
+    s.goalDays = days.filter(k => done(k) >= goal()).length;
+    return s;
+  }
+
+  // ---------- streak with a weekly rest day ----------
+  // one missed day in a Monday-to-Sunday week doesn't break a streak (two missed days in a row do)
+  function metOn(i) { return done(dayKey(i)) >= goal(); }
+  function streakFrom(i) {
+    let n = 0; const rested = new Set();
+    for (; i < 800; i++) {
+      if (metOn(i)) { n++; continue; }
+      const wk = mondayOf(dayKey(i));
+      if (n > 0 && !rested.has(wk) && metOn(i + 1)) { rested.add(wk); continue; }
+      break;
+    }
+    return n;
+  }
+
+  // ---------- badges: SmartScroller's own card-shaped badges ----------
+  const BADGE_ICON = {
+    card: '<rect x="9" y="7" width="14" height="18" rx="2.5"/><path d="M12.5 12h7M12.5 16h7M12.5 20h4"/>',
+    stack: '<rect x="8" y="10" width="14" height="15" rx="2.5"/><path d="M11 7h12.5a1.5 1.5 0 011.5 1.5V21"/>',
+    play: '<circle cx="16" cy="16" r="9"/><path d="M14 12.5v7l5.5-3.5z" fill="currentColor"/>',
+    quiz: '<circle cx="16" cy="16" r="9"/><path d="M13.2 13.5a2.9 2.9 0 115 2c-1 .8-2.2 1.4-2.2 3"/><circle cx="16" cy="21.8" r=".9" fill="currentColor"/>',
+    bookmark: '<path d="M11 7h10v18l-5-4-5 4z"/>',
+    dice: '<rect x="8" y="8" width="16" height="16" rx="3.5"/><circle cx="12.5" cy="12.5" r="1.2" fill="currentColor"/><circle cx="16" cy="16" r="1.2" fill="currentColor"/><circle cx="19.5" cy="19.5" r="1.2" fill="currentColor"/>',
+    chain: '<rect x="6" y="12.5" width="9" height="7" rx="3.5"/><rect x="17" y="12.5" width="9" height="7" rx="3.5"/><path d="M13 16h6"/>',
+    calendar: '<rect x="7.5" y="9" width="17" height="15" rx="2.5"/><path d="M7.5 13.5h17M12 7v4M20 7v4M12.5 18.5l2.3 2.3 4.7-4.6"/>',
+    area: '<path d="M16 7l2.6 5.6 6 .6-4.5 4 1.3 6-5.4-3.1-5.4 3.1 1.3-6-4.5-4 6-.6z"/>',
+    compass: '<circle cx="16" cy="16" r="9"/><path d="M19.5 12.5l-2 5-5 2 2-5z"/>',
+    bolt: '<path d="M17.5 6.5L10 17.5h5.5l-1 8 7.5-11h-5.5z"/>',
+    brain: '<path d="M13 9.5a3 3 0 00-3 3 3 3 0 00-1 5.5 3 3 0 004 3.5 3 3 0 003 1.5V9a3 3 0 00-3 .5zM19 9.5a3 3 0 013 3 3 3 0 011 5.5 3 3 0 01-4 3.5 3 3 0 01-3 1.5V9a3 3 0 013 .5z"/>',
+    clock: '<circle cx="16" cy="16" r="9"/><path d="M16 11v5.5l3.5 2"/>',
+    sun: '<circle cx="16" cy="18" r="4.5"/><path d="M7 23h18M16 8.5v3M9.5 11.5l2 2M22.5 11.5l-2 2M7.5 18h2M22.5 18h2"/>',
+    founder: '<path d="M10 23V9h12l-2.5 3.5L22 16H12.5"/>'
+  };
+  const B1 = (id, fam, name, how, icon, need, val) => ({ id, fam, name, how, icon, need, val });
+  function badgeDefs() {
+    const G = S.gami, fins = Object.values(G.fin), byArea = {};
+    fins.forEach(f => { byArea[f.topic] = (byArea[f.topic] || 0) + 1; });
+    const areas = Object.keys(byArea).length, pool = prefsPool();
+    const reviewRight = Object.values(S.review).reduce((a, r) => a + ((r && r.right) || 0), 0);
+    const best = Math.max(G.best || 0, streakFrom(done(todayKey()) >= goal() ? 0 : 1));
+    const mins = Math.floor(lifetime("lsec") / 60);
+    const list = [
+      B1("first-flip", "Firsts", "First Flip", "Read your first card", "card", 1, S.seen.size),
+      B1("full-stack", "Firsts", "Full Stack", "Finish your first topic (every card)", "stack", 1, fins.length),
+      B1("popcorn", "Firsts", "Popcorn", "Watch a whole video inside the app", "play", 1, Object.values(S.watch).filter(w => w && w.fin).length),
+      B1("pop-quiz", "Firsts", "Pop Quiz", "Answer your first quiz question", "quiz", 1, Object.keys(S.review).length),
+      B1("squirrelled", "Firsts", "Squirrelled Away", "Save your first card to a stash", "bookmark", 1, S.stash.items.length),
+      B1("wildcard", "Firsts", "Wildcard", "Try a lucky dip", "dice", 1, G.firsts.lucky ? 1 : 0),
+      B1("warm-up", "Streaks", "Warm Up", "Hit your daily goal 3 days in a row", "chain", 3, best),
+      B1("week-strong", "Streaks", "Week Strong", "Hit your daily goal 7 days in a row", "chain", 7, best),
+      B1("month-mornings", "Streaks", "Month of Mornings", "Hit your daily goal 30 days in a row", "chain", 30, best),
+      B1("hundred-club", "Streaks", "Hundred Club", "Hit your daily goal 100 days in a row", "chain", 100, best),
+      B1("full-lap", "Streaks", "Full Lap", "Hit your daily goal 365 days in a row", "chain", 365, best),
+      B1("clean-sheet", "Consistency", "Clean Sheet", "Hit your goal every day, Monday to Sunday", "calendar", 1, G.firsts.cleanWeek ? 1 : 0),
+      B1("clean-month", "Consistency", "Clean Month", "Hit your goal every day of a calendar month", "calendar", 1, G.firsts.cleanMonth ? 1 : 0),
+      B1("polymath-1", "Breadth", "Polymath", "Finish topics in 5 different areas", "compass", 5, areas),
+      B1("polymath-2", "Breadth", "Polymath II", "Finish topics in 12 different areas", "compass", 12, areas),
+      B1("polymath-3", "Breadth", "Polymath III", "Finish a topic in every area (" + pool.length + ")", "compass", pool.length, pool.filter(t => byArea[t]).length),
+      B1("sharp", "Quizzes", "Sharp", "Get 10 quiz answers right in a row", "bolt", 10, G.qbest || 0),
+      B1("recall-pro", "Quizzes", "Recall Pro", "Get 100 quiz answers right", "brain", 100, reviewRight),
+      B1("first-hour", "Time", "First Hour", "1 hour of learning time", "clock", 60, mins),
+      B1("ten-hours", "Time", "Ten Hours", "10 hours of learning time", "clock", 600, mins),
+      B1("fifty-hours", "Time", "Fifty Hours", "50 hours of learning time", "clock", 3000, mins),
+      B1("dawn-patrol", "Mornings", "Dawn Patrol", "Read a card before 7 AM on 5 different days", "sun", 5, lifetime("dawnDays")),
+    ];
+    const A = S.account, created = A && A.user && A.profile && String(A.profile.created_at || "").slice(0, 10);
+    list.push(B1("founding-50", "Special", "Founding 50", "One of SmartScroller's first 50 members", "founder", 1, created && (!FOUNDING_UNTIL || created <= FOUNDING_UNTIL) ? 1 : 0));
+    [...new Set([...pool, ...Object.keys(byArea)])].forEach(t => [[5, ""], [25, " II"], [100, " III"]].forEach(([n, sfx], i) =>
+      list.push(Object.assign(B1("area-" + slug(t) + "-" + (i + 1), "Topics", t + sfx, "Finish " + n + " " + t + " topics", "area", n, byArea[t] || 0), { tier: i + 1, area: t }))));
+    return list;
+  }
+  function checkClean() {
+    const G = S.gami;
+    if (!G.firsts.cleanWeek) for (let w = 0; w < 3; w++) {
+      const days = periodDays("W:" + shiftDay(mondayOf(), -7 * w));
+      if (days[6] <= todayKey() && days.every(k => done(k) >= goal())) { G.firsts.cleanWeek = 1; break; }
+    }
+    if (!G.firsts.cleanMonth) for (let m = 0; m < 2; m++) {
+      const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - m);
+      const days = periodDays("M:" + monthKey(keyOf(d)));
+      if (days[days.length - 1] <= todayKey() && days.every(k => done(k) >= goal())) { G.firsts.cleanMonth = 1; break; }
+    }
+  }
+  function checkBadges() {
+    const G = S.gami;
+    G.best = Math.max(G.best || 0, streakFrom(done(todayKey()) >= goal() ? 0 : 1));
+    checkClean();
+    const fresh = badgeDefs().filter(b => b.val >= b.need && !G.badges[b.id]);
+    if (!fresh.length) return;
+    fresh.forEach(b => { G.badges[b.id] = todayKey(); });
+    store("tenfold.gami", G); changed("gami");
+    toast(fresh.length === 1 ? "New badge: " + fresh[0].name : fresh.length + " new badges, including " + fresh[0].name);
+    if (S.view === "profile") renderProfile();
+  }
+  function badgeArt(b, earned) {
+    const tier = b.tier || 1;
+    const back = tier >= 3 ? '<rect x="13" y="1" width="38" height="50" rx="7" class="bk2"/>' : "";
+    const mid = tier >= 2 ? '<rect x="9" y="4.5" width="38" height="50" rx="7" class="bk1"/>' : "";
+    const label = b.area ? '<text x="24" y="50" text-anchor="middle" class="ab">' + b.area.replace(/[^A-Za-z ]/g, " ").split(/\s+/).filter(Boolean).map(w => w[0]).join("").slice(0, 3).toUpperCase() + "</text>" : "";
+    return h("span", { class: "badge-art" + (earned ? " on" : ""), "aria-hidden": "true",
+      html: '<svg viewBox="0 0 56 62">' + back + mid + '<rect x="5" y="8" width="38" height="50" rx="7" class="fr"/>' +
+        '<g transform="translate(8 ' + (b.area ? 11 : 17) + ')" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + (BADGE_ICON[b.icon] || "") + "</g>" + label + "</svg>" });
+  }
+  function badgeTile(b) {
+    const earned = !!S.gami.badges[b.id];
+    const prog = earned ? "Earned " + new Date(S.gami.badges[b.id] + "T12:00:00").toLocaleDateString("en-AU", { day: "numeric", month: "short" })
+      : (b.need > 1 ? Math.min(b.val, b.need).toLocaleString() + " of " + b.need.toLocaleString() : "Not yet");
+    return h("div", { class: "badge" + (earned ? " on" : "") }, badgeArt(b, earned), h("b", null, b.name), h("span", null, b.how), h("i", null, prog));
+  }
+
+  // ---------- profile: my learning ----------
+  let badgesOpen = false, winsPeriod = null, profLoading = false;
+  function learningSections() {
+    if (S.loadDay && !profLoading && S.days.some(d => !Array.isArray(d.topics))) {
+      profLoading = true;
+      Promise.all(S.days.filter(d => !Array.isArray(d.topics)).map(d => S.loadDay(d.date).catch(() => null))).then(() => { catchUpFinished(); if (S.view === "profile") renderProfile(); });
+    }
+    catchUpFinished();
+    const out = [], wk = periodStats("W:" + mondayOf());
+    out.push(h("h2", { class: "sec" }, "This week"),
+      h("div", { class: "stats3" },
+        h("div", null, h("b", null, String(wk.sparks)), h("span", null, "Sparks")),
+        h("div", null, h("b", null, fmtDur(wk.lsec)), h("span", null, "learning time")),
+        h("div", null, h("b", null, String(wk.cards)), h("span", null, "new cards")),
+        h("div", null, h("b", null, String(wk.topics)), h("span", null, "topics finished")),
+        h("div", null, h("b", null, fmtDur(wk.vsec)), h("span", null, "video played here")),
+        h("div", null, h("b", null, wk.goalDays + "/7"), h("span", null, "goal days"))),
+      h("p", { class: "legend" }, "Sparks come from new cards you read, topics you finish, quiz answers, minutes of video played here, and hitting your goal (up to " + SPARK_CAP + " a day). Videos opened in the YouTube app can't be counted. One missed day a week won't break your streak."));
+    out.push(winsSection());
+    // badges
+    const defs = badgeDefs(), got = (b) => !!S.gami.badges[b.id];
+    const unlocked = (b) => !(b.tier > 1 && !S.gami.badges[b.id.replace(/\d$/, String(b.tier - 1))]);
+    const earned = defs.filter(got).sort((a, b) => (S.gami.badges[b.id] || "").localeCompare(S.gami.badges[a.id] || ""));
+    const next = defs.filter(b => !got(b) && unlocked(b)).sort((a, b) => (b.val / b.need) - (a.val / a.need)).slice(0, 6);
+    const shown = badgesOpen ? defs.filter(b => got(b) || unlocked(b)) : [...earned.slice(0, 6), ...next];
+    out.push(h("h2", { class: "sec" }, "Badges", h("span", { class: "count" }, earned.length + " earned")),
+      h("div", { class: "badges" }, shown.map(badgeTile)),
+      h("button", { class: "btn", style: "align-self:flex-start", onclick: () => { badgesOpen = !badgesOpen; renderProfile(); } }, badgesOpen ? "Show fewer" : "See all badges"));
+    // what I learnt
+    const fins = Object.entries(S.gami.fin).sort((a, b) => (b[1].at || "").localeCompare(a[1].at || "") || (b[1].date || "").localeCompare(a[1].date || ""));
+    const quizFor = (key) => { const pre = key.replace(/_cover$/, "_"); let r = 0, w = 0; Object.entries(S.review).forEach(([id, x]) => { if (id.startsWith(pre) && x) { r += x.right || 0; w += x.wrong || 0; } }); return r + w ? r + " of " + (r + w) + " quiz answers right" : ""; };
+    out.push(h("h2", { class: "sec" }, "What I learnt", h("span", { class: "count" }, fins.length + " topic" + (fins.length === 1 ? "" : "s"))));
+    if (!fins.length) out.push(h("div", { class: "empty" }, "Finish a topic by reading all of its cards and it will appear here."));
+    else out.push(h("div", { class: "learnt" }, fins.slice(0, 15).map(([key, f]) => {
+      const q = quizFor(key);
+      return h("details", { style: "--hue:" + hue(f.topic) },
+        h("summary", null, h("span", { class: "tp" }, f.topic), h("b", null, f.title || f.topic), h("span", { class: "when" }, niceDate(f.at))),
+        f.cards ? h("ol", null, f.cards.map(c => h("li", null, c))) : null,
+        q ? h("p", { class: "legend" }, q) : null,
+        h("button", { class: "btn", onclick: async () => {
+          if (S.loadDay) await S.loadDay(f.date).catch(() => null);
+          const d2 = findDay(f.date), i2 = d2 && Array.isArray(d2.topics) ? d2.topics.findIndex(t => coverId(d2, t) === key) : -1;
+          if (i2 >= 0) openAt(f.date, i2); else toast("Those cards aren't available any more.");
+        } }, "Open the cards"));
+    })), fins.length > 15 ? h("p", { class: "legend" }, "Showing your latest 15. Search finds older ones.") : null);
+    // where it went: new cards by topic area this month
+    const mon = S.gami.months[monthKey()] || {}, areas = Object.entries(mon.areas || {}).sort((a, b) => b[1] - a[1]).slice(0, 8);
+    if (areas.length) {
+      const max = areas[0][1];
+      out.push(h("h2", { class: "sec" }, "Where your learning went", h("span", { class: "count" }, "new cards this month")),
+        h("div", { class: "areas" }, areas.map(([t, n]) => h("div", { class: "area", style: "--hue:" + hue(t) }, h("span", null, t), h("i", null, h("u", { style: "width:" + Math.max(4, Math.round(n / max * 100)) + "%" })), h("b", null, String(n))))));
+    }
+    // all time
+    out.push(h("h2", { class: "sec" }, "All time"),
+      h("div", { class: "stats3" },
+        h("div", null, h("b", null, lifetime("sparks").toLocaleString()), h("span", null, "Sparks")),
+        h("div", null, h("b", null, fmtDur(lifetime("lsec"))), h("span", null, "learning time")),
+        h("div", null, h("b", null, String(S.gami.best || 0)), h("span", null, "best streak"))),
+      h("p", { class: "legend" }, "Sparks and learning time count from December 2026, when they were added. Finished topics and badges include what you did before then."));
+    return out.filter(Boolean);
+  }
+
+  // ---------- wins: weekly and monthly recap, private journal, share picture ----------
+  function winsPeriods() {
+    const mon = mondayOf(), d = new Date(); d.setDate(1); const thisM = monthKey(keyOf(d)); d.setMonth(d.getMonth() - 1);
+    return [["W:" + mon, "This week"], ["W:" + shiftDay(mon, -7), "Last week"], ["M:" + thisM, "This month"], ["M:" + monthKey(keyOf(d)), "Last month"]];
+  }
+  function winsSection() {
+    const periods = winsPeriods();
+    if (!winsPeriod || !periods.some(x => x[0] === winsPeriod)) { const lw = periodStats(periods[1][0]); winsPeriod = new Date().getDay() === 1 && (lw.sparks || lw.topics) ? periods[1][0] : periods[0][0]; }
+    const p = winsPeriod, st = periodStats(p), j = S.journal[p] || {};
+    const learnt = h("textarea", { maxlength: "1000", rows: "3", placeholder: "e.g. Finally understood how compound interest works", "aria-label": "What I learnt" });
+    learnt.value = j.learnt || "";
+    const next = h("textarea", { maxlength: "1000", rows: "2", placeholder: "e.g. Try the two-minute rule on my inbox", "aria-label": "What I'll try next" });
+    next.value = j.next || "";
+    const save = (quiet) => {
+      const L = learnt.value.trim(), N = next.value.trim(), old = S.journal[p] || {};
+      if (L !== (old.learnt || "") || N !== (old.next || "")) {
+        if (!L && !N) delete S.journal[p]; else S.journal[p] = { learnt: L, next: N, at: new Date().toISOString() };
+        store("tenfold.journal", S.journal); changed("journal");
+      }
+      if (!quiet) toast("Saved to your journal");
+    };
+    const past = Object.entries(S.journal).filter(([k]) => !periods.some(x => x[0] === k)).sort((a, b) => b[0].slice(2).localeCompare(a[0].slice(2)));
+    return h("div", { class: "wins" },
+      h("h2", { class: "sec" }, "Wins"),
+      h("div", { class: "seg", role: "group", "aria-label": "Choose a period" }, periods.map(([k, l]) => h("button", { "aria-pressed": k === p ? "true" : "false", onclick: () => { save(true); winsPeriod = k; renderProfile(); } }, l))),
+      h("div", { class: "recap" },
+        h("p", { class: "kick" }, periodLabel(p)),
+        h("div", { class: "nums" },
+          h("div", null, h("b", null, String(st.sparks)), h("span", null, "Sparks")),
+          h("div", null, h("b", null, fmtDur(st.lsec)), h("span", null, "learning")),
+          h("div", null, h("b", null, String(st.topics)), h("span", null, "topics")),
+          h("div", null, h("b", null, String(st.right)), h("span", null, "quiz right"))),
+        st.badges.length ? h("p", null, h("strong", null, "Badges: "), st.badges.join(", ")) : null,
+        st.fins.length ? h("p", null, h("strong", null, "Finished: "), st.fins.slice(0, 4).map(f => f.topic).join(", ") + (st.fins.length > 4 ? " and " + (st.fins.length - 4) + " more" : "")) : null,
+        st.saved.length ? h("p", null, h("strong", null, "Saved: "), st.saved.join(" · ")) : null,
+        !st.sparks && !st.topics && !st.lsec ? h("p", { class: "legend" }, "Nothing here yet for this period.") : null),
+      h("div", { class: "acct journal" },
+        h("p", { style: "margin:0;font-weight:600" }, "My journal ", h("span", { class: "legend" }, "(private: only you can see it)")),
+        h("label", null, "What I learnt", learnt), h("label", null, "What I'll try next", next),
+        h("div", { class: "row" },
+          h("button", { class: "btn primary", onclick: () => save() }, "Save"),
+          h("button", { class: "btn", onclick: () => { save(true); shareWins(p); } }, "Share as a picture"))),
+      past.length ? h("details", { class: "pastj" }, h("summary", null, "Earlier journal entries (" + past.length + ")"),
+        past.map(([k, e]) => h("div", { class: "jentry" }, h("b", null, periodLabel(k)), e.learnt ? h("p", null, e.learnt) : null, e.next ? h("p", { class: "legend" }, "Next: " + e.next) : null,
+          h("button", { class: "btn", onclick: () => shareWins(k) }, "Share")))) : null);
+  }
+  function wrapLines(ctx, text, maxW, maxLines) {
+    const words = String(text || "").split(/\s+/).filter(Boolean), lines = []; let line = "";
+    for (const w of words) { const t = line ? line + " " + w : w; if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; }
+    if (line) lines.push(line);
+    if (lines.length > maxLines) { lines.length = maxLines; lines[maxLines - 1] = lines[maxLines - 1].replace(/\s*\S*$/, "") + "…"; }
+    return lines;
+  }
+  function rrect(x, X, Y, W, H, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + W, Y, X + W, Y + H, r); x.arcTo(X + W, Y + H, X, Y + H, r); x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + W, Y, r); x.closePath(); x.fill(); }
+  function winsPicture(p) {
+    const st = periodStats(p), j = S.journal[p] || {}, W = 1080, H = 1350;
+    const c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
+    const sans = '"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif', serif = 'Literata, Georgia, serif';
+    x.fillStyle = "#2b54e0"; x.fillRect(0, 0, W, H);
+    x.fillStyle = "rgba(255,255,255,.14)"; rrect(x, 132, 84, 816, 1110, 46);
+    x.fillStyle = "rgba(255,255,255,.26)"; rrect(x, 106, 110, 868, 1110, 46);
+    x.fillStyle = "#ffffff"; rrect(x, 80, 136, 920, 1110, 46);
+    x.fillStyle = "#2b54e0"; x.font = "700 30px " + sans; x.fillText((p.startsWith("W:") ? "MY WEEK" : "MY MONTH") + " ON SMARTSCROLLER", 140, 232);
+    x.fillStyle = "#131d2a"; x.font = "800 64px " + sans; x.fillText(periodLabel(p), 140, 312);
+    const nums = [[String(st.sparks), "Sparks"], [fmtDur(st.lsec), "learning"], [String(st.topics), "topics finished"], [String(st.cards), "new cards"]];
+    nums.forEach(([v, l], i) => { const cx = 140 + (i % 2) * 420, cy = 420 + Math.floor(i / 2) * 150;
+      x.fillStyle = "#131d2a"; x.font = "800 62px " + sans; x.fillText(v, cx, cy); x.fillStyle = "#5a6677"; x.font = "500 30px " + sans; x.fillText(l, cx, cy + 44); });
+    let y = 760;
+    const block = (head, text, lines) => { if (!text) return; x.fillStyle = "#2b54e0"; x.font = "700 28px " + sans; x.fillText(head.toUpperCase(), 140, y); y += 54;
+      x.fillStyle = "#131d2a"; x.font = "400 36px " + serif; wrapLines(x, text, 800, lines).forEach(l => { x.fillText(l, 140, y); y += 50; }); y += 28; };
+    block("What I learnt", j.learnt, 4);
+    if (y < 1010) block("Badges earned", st.badges.slice(0, 4).join(", "), 2);
+    if (y < 1010) block("Topics", st.fins.slice(0, 5).map(f => f.topic).join(", "), 2);
+    x.fillStyle = "#5a6677"; x.font = "500 28px " + sans; x.fillText("Scroll less. Learn more.", 140, 1196);
+    x.fillStyle = "#ffffff"; x.font = "700 34px " + sans; x.textAlign = "center"; x.fillText("smartscroller.somanadergroup.com", W / 2, 1306);
+    return c;
+  }
+  function shareWins(p) {
+    let c;
+    try { c = winsPicture(p); } catch (e) { toast("Couldn't make the picture on this device."); return; }
+    const url = c.toDataURL("image/png");
+    let file = null;
+    c.toBlob(b => { if (b) try { file = new File([b], "smartscroller-wins.png", { type: "image/png" }); } catch (e) {} }, "image/png");
+    const close = () => scrim.remove();
+    const shareBtn = h("button", { class: "btn primary", onclick: async () => {
+      try {
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: "My wins on SmartScroller" });
+        else { const a = h("a", { href: url, download: "smartscroller-wins.png" }); document.body.append(a); a.click(); a.remove(); }
+      } catch (e) { if (e && e.name !== "AbortError") toast("Sharing didn't work here. Press and hold the picture to save it."); }
+    } }, "Share");
+    const sheet = h("div", { class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": "Share your wins" },
+      h("h3", null, "Share your wins"),
+      h("p", { class: "sub" }, "Only this picture is shared, and only where you choose. Your journal stays private."),
+      h("img", { src: url, alt: "Your recap for " + periodLabel(p), style: "width:100%;max-height:58vh;object-fit:contain;border-radius:12px" }),
+      h("div", { style: "display:flex;gap:8px;justify-content:flex-end" }, h("button", { class: "btn", onclick: close }, "Close"), shareBtn));
+    const scrim = h("div", { class: "scrim", onclick: (e) => { if (e.target === scrim) close(); } }, sheet);
+    scrim.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+    document.body.append(scrim); shareBtn.focus();
+  }
+  // a nudge when a recap is ready: Sunday from 5 PM and Monday for the week, the 1st and 2nd for the month
+  function winsNudge() {
+    const d = new Date(), wd = d.getDay(), G = S.gami;
+    const key = (wd === 0 && d.getHours() >= 17) || wd === 1 ? "W:" + (wd === 1 ? shiftDay(mondayOf(), -7) : mondayOf()) : d.getDate() <= 2 ? "M:" + monthKey(shiftDay(todayKey(), -d.getDate())) : null;
+    if (!key || G.nudged === key || !Object.keys(G.months).length) return;
+    G.nudged = key; store("tenfold.gami", G);
+    setTimeout(() => toast("Your " + (key.startsWith("W:") ? "weekly" : "monthly") + " wins are ready on Profile"), 2500);
+  }
+  setTimeout(() => { winsNudge(); checkBadges(); }, 4000);
+
+  // combine progress from another device (keeps the higher number, the earliest badge date and every finished topic)
+  function mergeGami(r) {
+    if (!r || typeof r !== "object") return;
+    const G = S.gami;
+    Object.entries(r.months || {}).forEach(([k, m]) => { const o = G.months[k] || (G.months[k] = {});
+      Object.entries(m || {}).forEach(([f, v]) => { if (typeof v === "number") o[f] = Math.max(o[f] || 0, v);
+        else if (f === "areas" && v) { o.areas = o.areas || {}; Object.entries(v).forEach(([t, n]) => { o.areas[t] = Math.max(o.areas[t] || 0, n || 0); }); } }); });
+    Object.entries(r.badges || {}).forEach(([k, d]) => { if (d && (!G.badges[k] || d < G.badges[k])) G.badges[k] = d; });
+    Object.entries(r.fin || {}).forEach(([k, f]) => { if (f && !G.fin[k]) G.fin[k] = f; });
+    Object.entries(r.firsts || {}).forEach(([k, v]) => { if (v) G.firsts[k] = v; });
+    G.qbest = Math.max(G.qbest || 0, r.qbest || 0); G.best = Math.max(G.best || 0, r.best || 0);
+    if (r.nudged && !G.nudged) G.nudged = r.nudged;
+    store("tenfold.gami", G);
+  }
+  function mergeJournal(r) {
+    Object.entries(r || {}).forEach(([k, e]) => { const m = S.journal[k]; if (e && (!m || (e.at || "") > (m.at || ""))) S.journal[k] = e; });
+    store("tenfold.journal", S.journal);
   }
 
   // ---------- taste: what you like ----------
@@ -627,7 +1091,7 @@ main { flex: 1; min-height: 0; position: relative; }
     let player = null, timer = null;
     const frame = h("div", { class: "frame" }, h("div", { id: "ytslot" }));
     const close = () => {
-      clearInterval(timer);
+      clearInterval(timer); S.playing = false; videoPause(id);
       try { if (player && player.getDuration) saveWatch(id, player.getCurrentTime(), player.getDuration()); } catch (e) {}
       try { if (player && player.destroy) player.destroy(); } catch (e) {}
       wrap.remove(); document.removeEventListener("keydown", onKey);
@@ -654,11 +1118,11 @@ main { flex: 1; min-height: 0; position: relative; }
           onReady: (e) => { try { e.target.playVideo(); } catch (er) {} },
           onError: (e) => fallback(e.data === 101 || e.data === 150 || e.data === 153 ? "The owner of this video doesn't allow it to play inside other apps." : "This video couldn't play here."),
           onStateChange: (e) => {
-            if (e.data === 1) { clearInterval(timer); timer = setInterval(() => {
-              try { const ct = player.getCurrentTime(), d = player.getDuration(); saveWatch(id, ct, d);
+            if (e.data === 1) { clearInterval(timer); S.playing = true; timer = setInterval(() => {
+              try { const ct = player.getCurrentTime(), d = player.getDuration(); videoTick(id, ct, d); saveWatch(id, ct, d);
                 const pr = $("ytprog"); if (pr) pr.textContent = fmtTime(ct) + " of " + fmtTime(d) + " \u00b7 " + Math.round(ct / d * 100) + "% watched"; } catch (er) {}
-            }, 3000); }
-            else { clearInterval(timer); try { if (e.data === 0) saveWatch(id, player.getDuration(), player.getDuration()); else if (player.getDuration) saveWatch(id, player.getCurrentTime(), player.getDuration()); } catch (er) {} }
+            }, 1000); }
+            else { clearInterval(timer); S.playing = false; videoPause(id); try { if (e.data === 0) saveWatch(id, player.getDuration(), player.getDuration()); else if (player.getDuration) saveWatch(id, player.getCurrentTime(), player.getDuration()); } catch (er) {} }
           }
         }
       });
@@ -748,6 +1212,7 @@ main { flex: 1; min-height: 0; position: relative; }
   }
   async function luckyDip() {
     setView("today");
+    if (!S.gami.firsts.lucky) { S.gami.firsts.lucky = 1; saveGami(); }
     if (S.loadDay) await Promise.all(S.days.slice(0, 14).filter(d => !Array.isArray(d.topics)).map(d => S.loadDay(d.date).catch(() => null)));
     const pool = [];
     S.days.forEach(d => { if (Array.isArray(d.topics)) d.topics.forEach((t, ti) => { if (!topicSeen(d, t)) pool.push([d, ti]); }); });
@@ -769,7 +1234,9 @@ main { flex: 1; min-height: 0; position: relative; }
       es.forEach(e => {
         if (e.isIntersecting && e.intersectionRatio > 0.6) {
           cur = +e.target.dataset.i; const s = slides[cur];
-          if (s && s.id && !S.seen.has(s.id)) { S.seen.add(s.id); store("tenfold.seen", [...S.seen].slice(-3000)); changed("seen"); bump("cards"); }
+          const isNew = !!(s && s.id && !S.seen.has(s.id));
+          if (isNew) { S.seen.add(s.id); store("tenfold.seen", [...S.seen].slice(-3000)); changed("seen"); bump("cards"); }
+          cardShown(s, isNew);
           const day = currentDay(); if (day) store(posKey(day), cur);
           paintRail();
         }
@@ -1006,7 +1473,7 @@ main { flex: 1; min-height: 0; position: relative; }
     r.due = addDays(GAPS[r.box - 1]);
     if (ok) r.right = (r.right || 0) + 1; else r.wrong = (r.wrong || 0) + 1;
     r.last = ymd(new Date());
-    S.review[id] = r; store("tenfold.review", S.review); changed("review"); bump("quiz");
+    S.review[id] = r; store("tenfold.review", S.review); changed("review"); quizSparks(ok); bump("quiz");
   }
   let Q = null;   // current session {qs, i, score, answered}
   async function renderReview() {
@@ -1094,6 +1561,7 @@ main { flex: 1; min-height: 0; position: relative; }
       h("div", { class: "stats3" }, h("div", null, h("b", null, tdone + "/" + g), h("span", null, "today")), h("div", null, h("b", null, String(streak())), h("span", null, "day streak")), h("div", null, h("b", null, String(finished)), h("span", null, "topics finished"))),
       h("div", { class: "week", "aria-label": "Last 14 days" }, last14.map(k => { const v = done(k); return h("i", { class: v >= g ? "met" : v ? "part" : "", style: "height:" + Math.max(6, Math.round(v / maxv * 100)) + "%", title: k + ": " + v }); })),
       h("div", { class: "weeklbl", "aria-hidden": "true" }, last14.map((k, i) => h("span", null, i === 13 ? "T" : ["S", "M", "T", "W", "T", "F", "S"][new Date(k + "T12:00:00").getDay()]))));
+    root.append(...learningSections());
     if (!A || !A.user) {
       const sel = h("select", { "aria-label": "Daily goal", onchange: () => { store("tenfold.goal", +sel.value); paintGoal(); renderProfile(); } }, [5, 10, 15, 20, 30, 50].map(n => h("option", { value: String(n), selected: n === g ? true : null }, n + " a day")));
       root.append(h("div", { class: "acct" }, h("label", null, "Daily goal (cards seen plus quiz answers)", sel)));
@@ -1438,7 +1906,7 @@ main { flex: 1; min-height: 0; position: relative; }
     };
     function setStatus(t) { A.status = t; if (S.view === "profile") { const el = document.querySelector("#profile .acct .resultcount"); if (el) el.textContent = t; } }
     function syncErr(e) { return e instanceof TypeError ? "Not synced yet: offline" : "Not synced: " + (e && e.message || "error"); }
-        let pushTimer = null, pulling = false; const opt = { review: true, activity: true, watch: true };
+        let pushTimer = null, pulling = false; const opt = { review: true, activity: true, watch: true, gami: true, journal: true };
     async function push() {
       if (!A.user) return;
       try {
@@ -1446,10 +1914,12 @@ main { flex: 1; min-height: 0; position: relative; }
         if (opt.review) row.review = S.review;
         if (opt.activity) row.activity = S.activity;
         if (opt.watch) row.watch = S.watch;
+        if (opt.gami) row.gami = S.gami;
+        if (opt.journal) row.journal = S.journal;
         for (let tries = 0; tries < 3; tries++) {
           try { await rest("user_state", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(row) }); break; }
           catch (e) {
-            const col = ["review", "activity", "watch"].find(c => opt[c] && new RegExp("'" + c + "'|\\b" + c + "\\b", "i").test(e.message));
+            const col = ["review", "activity", "watch", "gami", "journal"].find(c => opt[c] && new RegExp("'" + c + "'|\\b" + c + "\\b", "i").test(e.message));
             if (e.code === "PGRST204" && col) { opt[col] = false; delete row[col]; continue; }
             throw e;
           }
@@ -1471,9 +1941,11 @@ main { flex: 1; min-height: 0; position: relative; }
           if (!("review" in remote)) opt.review = false;
           if (!("activity" in remote)) opt.activity = false;
           if (!("watch" in remote)) opt.watch = false;
-          Object.entries(remote.watch || {}).forEach(([k, w]) => { const m = S.watch[k]; if (!w) return; if (!m) S.watch[k] = w; else S.watch[k] = { ...((w.at || "") > (m.at || "") ? w : m), pct: Math.max(m.pct || 0, w.pct || 0), done: !!(m.done || w.done) }; });
+          if (!("gami" in remote)) opt.gami = false; else mergeGami(remote.gami);
+          if (!("journal" in remote)) opt.journal = false; else mergeJournal(remote.journal);
+          Object.entries(remote.watch || {}).forEach(([k, w]) => { const m = S.watch[k]; if (!w) return; if (!m) S.watch[k] = w; else S.watch[k] = { ...((w.at || "") > (m.at || "") ? w : m), pct: Math.max(m.pct || 0, w.pct || 0), done: !!(m.done || w.done), ps: Math.max(m.ps || 0, w.ps || 0), spm: Math.max(m.spm || 0, w.spm || 0), fin: m.fin || w.fin ? 1 : 0 }; });
           store("tenfold.watch", S.watch);
-          Object.entries(remote.activity || {}).forEach(([k, a]) => { const m = S.activity[k] || {}; S.activity[k] = { cards: Math.max(m.cards || 0, (a && a.cards) || 0), quiz: Math.max(m.quiz || 0, (a && a.quiz) || 0) }; });
+          Object.entries(remote.activity || {}).forEach(([k, a]) => { const m = S.activity[k] || {}, o = { ...m }; Object.entries(a || {}).forEach(([f, v]) => { if (typeof v === "number") o[f] = Math.max(m[f] || 0, v); }); S.activity[k] = o; });
           store("tenfold.activity", S.activity);
           Object.entries(remote.review || {}).forEach(([k, r]) => { const mine = S.review[k]; if (!mine || (r && (r.last || "") > (mine.last || ""))) S.review[k] = r; });
           store("tenfold.review", S.review);

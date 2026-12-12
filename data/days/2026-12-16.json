@@ -1,0 +1,388 @@
+{
+ "date": "2026-12-16",
+ "generatedAt": "2026-12-12T18:45:44Z",
+ "topics": [
+  {
+   "topic": "Focus & Attention",
+   "video": {
+    "id": "3E7hkPZ-HTk",
+    "title": "Quit social media | Dr. Cal Newport | TEDxTysons",
+    "speaker": "Cal Newport",
+    "channel": "TEDx Talks",
+    "minutes": 14
+   },
+   "cards": [
+    {
+     "kind": "idea",
+     "title": "Social media is entertainment, not a necessity",
+     "body": "Cal Newport, a computer science professor who has never had a social media account, argues we should treat these apps as one entertainment product among many, not a fundamental technology we must use."
+    },
+    {
+     "kind": "idea",
+     "title": "Careers reward rare and valuable skills",
+     "body": "Newport's case is that the market pays for things that are hard to do, like deep, skilled work. A big following or a busy feed is easy to copy and rarely what gets you ahead."
+    },
+    {
+     "kind": "idea",
+     "title": "Constant checking trains a short attention span",
+     "body": "Apps built for frequent, fragmented use condition your brain to crave novelty, which makes sustained concentration feel harder over time, even when you put the phone down."
+    },
+    {
+     "kind": "idea",
+     "title": "Life without the feed can be calmer",
+     "body": "Newport says that stepping away left him more productive and less anxious, with more time for focused work and real-world relationships rather than less connection."
+    },
+    {
+     "kind": "try",
+     "title": "Run a one-week social media audit",
+     "body": "Today, delete or log out of one social app on your phone for a week. Note what you actually miss and what you do with the time you get back."
+    }
+   ]
+  },
+  {
+   "topic": "Relationships",
+   "video": {
+    "id": "n3Xv_g3g-mA",
+    "title": "Loneliness",
+    "speaker": "Kurzgesagt",
+    "channel": "Kurzgesagt – In a Nutshell",
+    "minutes": 10
+   },
+   "cards": [
+    {
+     "kind": "idea",
+     "title": "Loneliness is a signal, like hunger",
+     "body": "Kurzgesagt explains loneliness as an evolved alarm telling you a social need isn't being met. For our ancestors, being cut off from the group was dangerous, so the feeling pushes us back towards others."
+    },
+    {
+     "kind": "stat",
+     "title": "Many young adults feel it often",
+     "body": "The video cites a UK survey in which about 60% of 18 to 34-year-olds said they often feel lonely, showing it isn't just a problem of old age."
+    },
+    {
+     "kind": "idea",
+     "title": "Quality matters more than quantity",
+     "body": "Being connected online doesn't cure loneliness. What counts is whether your relationships feel meaningful, which is why you can feel lonely in a crowd or with hundreds of contacts."
+    },
+    {
+     "kind": "idea",
+     "title": "Chronic loneliness feeds itself",
+     "body": "Long-term loneliness makes the brain more alert to social threats, so people read rejection into neutral moments, pull back further, and get lonelier. Knowing this loop helps you challenge those first reactions."
+    },
+    {
+     "kind": "try",
+     "title": "Reach out to one person today",
+     "body": "Send a message to someone you've drifted from and suggest a coffee or a call this week. Give them the benefit of the doubt if they're slow to reply."
+    }
+   ]
+  },
+  {
+   "topic": "Stoicism",
+   "video": {
+    "id": "un6bEWgjnCw",
+    "title": "Life is Great When It's Ending | The Philosophy of Seneca",
+    "speaker": "Einzelgänger",
+    "channel": "Einzelgänger",
+    "minutes": 12
+   },
+   "cards": [
+    {
+     "kind": "idea",
+     "title": "Seneca meets his own ageing",
+     "body": "Returning to his country house, Seneca finds it crumbling and the trees bare. When the caretaker says they are simply old, Seneca realises he planted those trees himself: the decay he is looking at is his own."
+    },
+    {
+     "kind": "idea",
+     "title": "Old age has its own pleasures",
+     "body": "Seneca argues later life isn't just loss. Freed from many of youth's restless desires, you can enjoy calm, reflection and the life you've already lived."
+    },
+    {
+     "kind": "idea",
+     "title": "Accepting death eases the fear",
+     "body": "For the Stoics, mortality is natural. Facing it squarely, rather than avoiding the thought, takes away much of its power to make you anxious."
+    },
+    {
+     "kind": "idea",
+     "title": "Live each day as complete",
+     "body": "Seneca's advice is to live so that each day could stand on its own as a whole life, leaving little unfinished business and little to regret."
+    },
+    {
+     "kind": "try",
+     "title": "End today with a Stoic review",
+     "body": "Tonight, ask yourself: if today were my last, what did I do well and what would I regret? Pick one thing to do differently tomorrow."
+    }
+   ]
+  },
+  {
+   "topic": "Fear & Resilience",
+   "video": {
+    "id": "JJLaILvna4o",
+    "title": "Grit Summary & Review (Angela Duckworth) - ANIMATED",
+    "speaker": "Med School Insiders",
+    "channel": "Med School Insiders",
+    "minutes": 10,
+    "book": {
+     "title": "Grit: The Power of Passion and Perseverance",
+     "author": "Angela Duckworth"
+    }
+   },
+   "cards": [
+    {
+     "kind": "idea",
+     "title": "Grit is passion plus perseverance",
+     "body": "Psychologist Angela Duckworth defines grit as sticking with long-term goals you care about, through setbacks, and argues it predicts achievement better than talent alone."
+    },
+    {
+     "kind": "stat",
+     "title": "Grit beat the official score at West Point",
+     "body": "In Duckworth's research, cadets' Grit Scale scores predicted who would finish the gruelling seven-week Beast Barracks training better than West Point's own Whole Candidate Score."
+    },
+    {
+     "kind": "idea",
+     "title": "Effort counts twice",
+     "body": "Duckworth's model: talent times effort builds skill, and skill times effort produces achievement. Someone less gifted who keeps working can overtake a talented person who stops."
+    },
+    {
+     "kind": "idea",
+     "title": "We overrate 'naturals'",
+     "body": "Duckworth describes research showing people judge a performer more favourably when told they are a natural, which leads us to undervalue the hard work behind most success."
+    },
+    {
+     "kind": "try",
+     "title": "Name your top-level goal",
+     "body": "Write down the one big goal that matters most to you, then list three smaller goals that serve it. Drop or delay one that doesn't."
+    }
+   ]
+  },
+  {
+   "topic": "Habits",
+   "video": {
+    "id": "HXuj7wAt7u8",
+    "title": "The Science of Making & Breaking Habits | Huberman Lab Essentials",
+    "speaker": "Andrew Huberman",
+    "channel": "Huberman Lab",
+    "minutes": 30
+   },
+   "cards": [
+    {
+     "kind": "stat",
+     "title": "There's no magic 21 days",
+     "body": "Huberman cites research finding it took people anywhere from 18 to 254 days to form a new habit, so don't judge yourself against the popular 21-day rule."
+    },
+    {
+     "kind": "idea",
+     "title": "Lower the 'limbic friction'",
+     "body": "Huberman uses limbic friction for the effort it takes to push yourself into a behaviour when you're tired or anxious. Habits stick once that friction drops and the action becomes automatic."
+    },
+    {
+     "kind": "idea",
+     "title": "Use task bracketing",
+     "body": "Brain circuits pay special attention to the start and end of a routine. Giving a habit a clear starting cue and a clear finish helps wire it in."
+    },
+    {
+     "kind": "idea",
+     "title": "Time hard habits for the morning",
+     "body": "Huberman suggests doing the most demanding new habits in the first eight hours or so after waking, when alertness chemicals are higher, and saving calmer ones for later."
+    },
+    {
+     "kind": "try",
+     "title": "Bracket one habit today",
+     "body": "Pick one habit and give it a fixed trigger (say, after making coffee) and a clear end (tick it off on paper). Repeat tomorrow at the same point."
+    }
+   ]
+  },
+  {
+   "topic": "Money & Investing",
+   "video": {
+    "id": "qkUgmolMI9I",
+    "title": "The Richest Man in Babylon (by George S. Clason)",
+    "speaker": "The Swedish Investor",
+    "channel": "The Swedish Investor",
+    "minutes": 12,
+    "book": {
+     "title": "The Richest Man in Babylon",
+     "author": "George S. Clason"
+    }
+   },
+   "cards": [
+    {
+     "kind": "idea",
+     "title": "Pay yourself first",
+     "body": "George S. Clason's core rule: keep at least one tenth of everything you earn before spending on anything else. Saving what's left over rarely works."
+    },
+    {
+     "kind": "idea",
+     "title": "Control your spending",
+     "body": "Clason warns that expenses grow to match income. Separate genuine needs from wants so the tenth you save isn't eaten up by lifestyle creep."
+    },
+    {
+     "kind": "idea",
+     "title": "Make your money work",
+     "body": "Savings should be put to work so they earn more, and those earnings reinvested. In Clason's words, each coin becomes a 'slave' that brings in more."
+    },
+    {
+     "kind": "idea",
+     "title": "Guard against loss",
+     "body": "Clason's Babylonians lose fortunes by chasing quick riches or trusting advice from people with no experience. Protect your capital first and seek counsel from those who have done it."
+    },
+    {
+     "kind": "try",
+     "title": "Automate your tenth",
+     "body": "Set up an automatic transfer of 10% of your next pay into a separate savings or investment account on payday."
+    }
+   ]
+  },
+  {
+   "topic": "Psychology",
+   "video": {
+    "id": "pOLmD_WVY-E",
+    "title": "Why incompetent people think they're amazing - David Dunning",
+    "speaker": "David Dunning",
+    "channel": "TED-Ed",
+    "minutes": 5
+   },
+   "cards": [
+    {
+     "kind": "idea",
+     "title": "Low skill can hide itself",
+     "body": "Psychologist David Dunning explains the Dunning-Kruger effect: people with little skill in an area often overrate themselves, because the knowledge needed to do well is the same knowledge needed to spot your mistakes."
+    },
+    {
+     "kind": "idea",
+     "title": "Experts tend to underrate themselves",
+     "body": "At the other end, highly skilled people often assume tasks that feel easy to them are easy for everyone, so they underestimate how they compare with others."
+    },
+    {
+     "kind": "idea",
+     "title": "It applies to all of us",
+     "body": "Dunning stresses this isn't about other people being foolish. Everyone has areas where they don't know what they don't know."
+    },
+    {
+     "kind": "idea",
+     "title": "Feedback is the antidote",
+     "body": "Because we can't judge our own blind spots well, the best check is honest feedback from others and a habit of continuing to learn."
+    },
+    {
+     "kind": "try",
+     "title": "Ask for one piece of honest feedback",
+     "body": "Ask a trusted colleague or friend: 'What's one thing I could do better at work or in conversation?' Listen without defending yourself."
+    }
+   ]
+  },
+  {
+   "topic": "Communication",
+   "video": {
+    "id": "8SUiLkl42FQ",
+    "title": "How to win friends and influence people (FULL SUMMARY) - Dale Carnegie",
+    "speaker": "Little Bit Better",
+    "channel": "Little Bit Better",
+    "minutes": 20,
+    "book": {
+     "title": "How to Win Friends and Influence People",
+     "author": "Dale Carnegie"
+    }
+   },
+   "cards": [
+    {
+     "kind": "idea",
+     "title": "Don't criticise, condemn or complain",
+     "body": "Dale Carnegie's first principle: criticism wounds pride and breeds resentment, so it rarely changes behaviour. Understanding people works better than blaming them."
+    },
+    {
+     "kind": "idea",
+     "title": "Be genuinely interested in others",
+     "body": "Carnegie argues you make more friends in two months by being interested in people than in two years trying to get them interested in you. Ask questions and listen."
+    },
+    {
+     "kind": "idea",
+     "title": "Remember and use names",
+     "body": "To Carnegie, a person's name is the sweetest sound to them. Using it shows respect and makes people feel recognised."
+    },
+    {
+     "kind": "idea",
+     "title": "Let them own the idea",
+     "body": "To win people to your view, avoid arguments, admit when you're wrong, and ask questions so others reach the conclusion themselves and feel it's theirs."
+    },
+    {
+     "kind": "try",
+     "title": "Use names and questions today",
+     "body": "In your next three conversations, use the person's name and ask one follow-up question about something they mention."
+    }
+   ]
+  },
+  {
+   "topic": "History",
+   "video": {
+    "id": "Yocja_N5s1I",
+    "title": "The Agricultural Revolution: Crash Course World History #1",
+    "speaker": "John Green",
+    "channel": "CrashCourse",
+    "minutes": 11
+   },
+   "cards": [
+    {
+     "kind": "idea",
+     "title": "Farming changed everything",
+     "body": "John Green explains how the shift from foraging to farming, starting about 12,000 years ago, made it possible to feed more people in one place and laid the ground for towns and civilisations."
+    },
+    {
+     "kind": "idea",
+     "title": "It happened in several places",
+     "body": "Agriculture wasn't invented once and spread. Green notes it emerged independently in several regions, with different crops and animals in each."
+    },
+    {
+     "kind": "idea",
+     "title": "Was it actually a good deal?",
+     "body": "Green raises the argument that early farmers often worked harder, ate a narrower diet and faced more disease than foragers. Farming's big win was supporting more people, not easier lives."
+    },
+    {
+     "kind": "idea",
+     "title": "Surplus created new problems",
+     "body": "Stored food meant some people could do jobs other than producing food, but also brought inequality, property to defend and organised conflict."
+    },
+    {
+     "kind": "try",
+     "title": "Trace one meal back",
+     "body": "At your next meal, pick one ingredient and look up where and roughly when it was first domesticated."
+    }
+   ]
+  },
+  {
+   "topic": "Fitness",
+   "video": {
+    "id": "92kYDVjX0G0",
+    "title": "Peter Attia on The Best Exercises for Longevity",
+    "speaker": "Peter Attia",
+    "channel": "PowerfulJRE",
+    "minutes": 15
+   },
+   "cards": [
+    {
+     "kind": "idea",
+     "title": "Exercise is the top longevity tool",
+     "body": "Physician Peter Attia calls exercise the single most powerful 'drug' for living longer and better, and says a good programme should build cardio fitness, strength and muscle together."
+    },
+    {
+     "kind": "stat",
+     "title": "Fitness is linked to big drops in mortality",
+     "body": "Attia says people with elite VO2 max have roughly a five-fold lower risk of death from all causes than those with below-average fitness, a bigger gap than smoking creates."
+    },
+    {
+     "kind": "idea",
+     "title": "Most of the gain comes early",
+     "body": "Attia notes the biggest jump comes from moving out of the least-fit group. Going from unfit to merely average delivers much of the benefit."
+    },
+    {
+     "kind": "idea",
+     "title": "Build a Zone 2 base",
+     "body": "Attia recommends about three hours a week of Zone 2 cardio, often four 45-minute sessions, at a pace where you can still talk, plus one hard interval session a week."
+    },
+    {
+     "kind": "try",
+     "title": "Book your first Zone 2 session",
+     "body": "Schedule a 30 to 45-minute brisk walk, ride or swim this week at a pace where you can hold a conversation but feel you're working."
+    }
+   ]
+  }
+ ]
+}

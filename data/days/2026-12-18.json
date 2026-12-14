@@ -1,0 +1,389 @@
+{
+ "date": "2026-12-18",
+ "generatedAt": "2026-12-14T18:45:47Z",
+ "topics": [
+  {
+   "topic": "Productivity",
+   "video": {
+    "id": "q4txdvZt-68",
+    "title": "Learn the peak performance equation: PEAK PERFORMANCE by Stulberg & Magness | Core Message",
+    "speaker": "Productivity Game",
+    "channel": "Productivity Game",
+    "minutes": 7,
+    "book": {
+     "title": "Peak Performance",
+     "author": "Brad Stulberg and Steve Magness"
+    }
+   },
+   "cards": [
+    {
+     "kind": "idea",
+     "title": "Stress plus rest equals growth",
+     "body": "Brad Stulberg and Steve Magness argue that growth comes from pairing hard, focused effort with real recovery. Long days of half-effort and too little rest leave you busy but barely improving."
+    },
+    {
+     "kind": "idea",
+     "title": "Work in short, intense blocks",
+     "body": "Productive stress means focused, challenging work for no more than about 90 minutes at a time. One properly focused hour followed by rest beats a week of scattered effort."
+    },
+    {
+     "kind": "idea",
+     "title": "Build a focus ritual",
+     "body": "Don't wait to feel ready. Use the same place, tools and cues, such as a playlist, each time you start deep work, so your brain learns to switch into focus on cue."
+    },
+    {
+     "kind": "idea",
+     "title": "Rest means switching off",
+     "body": "After a hard block, step away from work thoughts completely. A walk or some music counts as rest; checking your phone doesn't. Rest for at least a third of the time you worked."
+    },
+    {
+     "kind": "try",
+     "title": "Run one 60-minute block today",
+     "body": "Pick your most important task, silence your phone and work on it for 60 minutes. Then take a 20-minute walk or break with no screens, and notice how the next block feels."
+    }
+   ]
+  },
+  {
+   "topic": "Sleep & Health",
+   "video": {
+    "id": "LWULB9Aoopc",
+    "title": "Why do we sleep? | Russell Foster",
+    "speaker": "Russell Foster",
+    "channel": "TED",
+    "minutes": 22
+   },
+   "cards": [
+    {
+     "kind": "stat",
+     "title": "A third of your life",
+     "body": "Oxford neuroscientist Russell Foster points out we spend about 36% of our lives asleep. Something that takes up that much time is essential biology, not wasted time."
+    },
+    {
+     "kind": "idea",
+     "title": "Sleep fuels new ideas",
+     "body": "Foster explains that a night's sleep helps the brain process memories and link them in new ways. People are much better at finding novel solutions to hard problems after sleeping on them."
+    },
+    {
+     "kind": "idea",
+     "title": "Tiredness hits more than mood",
+     "body": "Foster links regular short sleep to poorer memory and judgement, weaker immunity, weight gain and more accidents. Tired people also tend to lean on caffeine and other stimulants to cope."
+    },
+    {
+     "kind": "idea",
+     "title": "Teenagers aren't just lazy",
+     "body": "Foster says teenagers need around nine hours and are biologically shifted towards later sleep and waking. Early starts fight their body clock rather than a lack of discipline."
+    },
+    {
+     "kind": "try",
+     "title": "Set up your bedroom tonight",
+     "body": "Make your bedroom as dark and cool as you can, dim the lights an hour before bed, and skip caffeine after lunch. Keep the same wake-up time tomorrow."
+    }
+   ]
+  },
+  {
+   "topic": "Psychology",
+   "video": {
+    "id": "vKA4w2O61Xo",
+    "title": "The Most Common Cognitive Bias",
+    "speaker": "Derek Muller",
+    "channel": "Veritasium",
+    "minutes": 5
+   },
+   "cards": [
+    {
+     "kind": "idea",
+     "title": "The number puzzle",
+     "body": "Derek Muller gives strangers three numbers, 2, 4, 8, and says they follow a secret rule. They can test any three numbers and he'll say yes or no before they guess the rule."
+    },
+    {
+     "kind": "idea",
+     "title": "Everyone tests the same way",
+     "body": "Almost everyone guesses 'doubling' and tries sequences that fit it. Every answer is yes, so they feel sure. But the real rule was simply numbers going up."
+    },
+    {
+     "kind": "idea",
+     "title": "Confirmation bias",
+     "body": "We look for evidence that agrees with what we already think. Getting lots of 'yes' answers feels like proof, but it tells you little if you never tested anything that could prove you wrong."
+    },
+    {
+     "kind": "idea",
+     "title": "Try to break your idea",
+     "body": "The scientific approach is to test cases you expect to fail. A 'no' teaches you far more than another 'yes', because it shows where your idea really ends."
+    },
+    {
+     "kind": "try",
+     "title": "Test one belief this week",
+     "body": "Pick something you're confident about at work or home. Write down one thing that would prove you wrong, then go and check it."
+    }
+   ]
+  },
+  {
+   "topic": "History",
+   "video": {
+    "id": "JEYh5WACqEk",
+    "title": "Americapox: The Missing Plague",
+    "speaker": "CGP Grey",
+    "channel": "CGP Grey",
+    "minutes": 10
+   },
+   "cards": [
+    {
+     "kind": "idea",
+     "title": "Why disease travelled one way",
+     "body": "When Europeans reached the Americas, diseases like smallpox and measles devastated Indigenous peoples. Yet no equally deadly plague went back the other way. CGP Grey asks why."
+    },
+    {
+     "kind": "idea",
+     "title": "Plagues come from animals",
+     "body": "Many big killer diseases started in farm animals and jumped to humans. You need lots of people living closely with lots of animals for that to happen often."
+    },
+    {
+     "kind": "idea",
+     "title": "Eurasia had the animals",
+     "body": "Eurasia had many large animals that could be domesticated, such as cows, pigs, sheep, goats and horses. The Americas had very few, so far fewer animal diseases crossed into people."
+    },
+    {
+     "kind": "idea",
+     "title": "Crowded cities spread germs",
+     "body": "Dense, dirty cities let diseases circulate and survive. Eurasians had lived with these germs for thousands of years and built up some resistance, which Americans never had the chance to do."
+    },
+    {
+     "kind": "try",
+     "title": "Look up your 'animal' diseases",
+     "body": "Pick one common illness, such as the flu or measles, and look up which animal it's thought to have come from. Share the answer with someone at dinner."
+    }
+   ]
+  },
+  {
+   "topic": "Stoicism",
+   "video": {
+    "id": "r7zThgJAAPg",
+    "title": "STOICISM | How Marcus Aurelius Keeps Calm",
+    "speaker": "Einzelgänger",
+    "channel": "Einzelgänger",
+    "minutes": 11
+   },
+   "cards": [
+    {
+     "kind": "idea",
+     "title": "Do less, but better",
+     "body": "Marcus Aurelius noticed how much of our time goes on unnecessary tasks and pointless talk. Cutting the non-essential leaves more time and a calmer mind for what matters."
+    },
+    {
+     "kind": "idea",
+     "title": "Plan tomorrow tonight",
+     "body": "Einzelgänger suggests writing tomorrow's task list the night before. Once the next day is settled on paper, your mind can stop circling it."
+    },
+    {
+     "kind": "quote",
+     "title": "Calm starts inside",
+     "body": "\"Disturbance comes only from within—from our own perceptions.\"",
+     "attribution": "Marcus Aurelius, Meditations"
+    },
+    {
+     "kind": "idea",
+     "title": "Short escapes, inward",
+     "body": "A holiday can't give lasting peace because you take your mind with you. Marcus preferred brief retreats into his own thoughts, which anyone can take at any moment."
+    },
+    {
+     "kind": "try",
+     "title": "Cross one thing off for good",
+     "body": "Look at your to-do list and delete one task that doesn't really need doing. Then write tomorrow's list before bed."
+    }
+   ]
+  },
+  {
+   "topic": "Money & Investing",
+   "video": {
+    "id": "Av7kpPJqac0",
+    "title": "FOOLED BY RANDOMNESS (BY NASSIM TALEB)",
+    "speaker": "The Swedish Investor",
+    "channel": "The Swedish Investor",
+    "minutes": 13,
+    "book": {
+     "title": "Fooled by Randomness",
+     "author": "Nassim Nicholas Taleb"
+    }
+   },
+   "cards": [
+    {
+     "kind": "idea",
+     "title": "Luck often looks like skill",
+     "body": "Nassim Taleb argues we badly underestimate the role of chance in markets. A run of great results can come from luck, yet people credit their own brilliance."
+    },
+    {
+     "kind": "idea",
+     "title": "We only see the survivors",
+     "body": "If thousands of people pick stocks at random, a few will look like geniuses by chance. We hear about the winners, not the many who lost, which is survivorship bias."
+    },
+    {
+     "kind": "idea",
+     "title": "Judge the bet, not the result",
+     "body": "Taleb's example is Russian roulette: someone who wins a fortune at it still made a terrible bet. A good outcome doesn't prove a good decision."
+    },
+    {
+     "kind": "idea",
+     "title": "Expect the rare shock",
+     "body": "History can't rule out events it hasn't seen. Taleb warns investors to plan for rare, high-impact surprises and to set risk limits before trouble arrives, not during it."
+    },
+    {
+     "kind": "try",
+     "title": "Review your best money win",
+     "body": "Think of your best financial win. Write down how much came from skill and how much from timing or luck, and whether you'd make the same call again."
+    }
+   ]
+  },
+  {
+   "topic": "Habits",
+   "video": {
+    "id": "PukMZUpMJis",
+    "title": "Habits Control You, Here's How to Control Them Instead - [The Power of Habit Book Summary]",
+    "speaker": "Mind Maps Official",
+    "channel": "Mind Maps Official",
+    "minutes": 12,
+    "book": {
+     "title": "The Power of Habit",
+     "author": "Charles Duhigg"
+    }
+   },
+   "cards": [
+    {
+     "kind": "idea",
+     "title": "The habit loop",
+     "body": "Charles Duhigg describes every habit as a loop: a cue that triggers it, a routine you carry out, and a reward that makes your brain want to repeat it."
+    },
+    {
+     "kind": "idea",
+     "title": "Craving drives the loop",
+     "body": "A habit becomes automatic once you start craving the reward as soon as you see the cue. That anticipation is what makes habits so hard to resist."
+    },
+    {
+     "kind": "idea",
+     "title": "Keep the cue, swap the routine",
+     "body": "Duhigg's golden rule for change: you rarely erase a bad habit. Keep the same cue and reward, and replace the routine in the middle with a better one."
+    },
+    {
+     "kind": "idea",
+     "title": "Keystone habits spread",
+     "body": "Some habits trigger wider change. At aluminium maker Alcoa, Paul O'Neill focused relentlessly on worker safety, and better habits spread across the whole company."
+    },
+    {
+     "kind": "try",
+     "title": "Track one craving's cue",
+     "body": "Next time a habit you want to change kicks in, note the time, place, mood, who's around and what you just did. After a few days, the real cue will stand out."
+    }
+   ]
+  },
+  {
+   "topic": "Communication",
+   "video": {
+    "id": "cSohjlYQI2A",
+    "title": "5 ways to listen better | Julian Treasure | TED",
+    "speaker": "Julian Treasure",
+    "channel": "TED",
+    "minutes": 8
+   },
+   "cards": [
+    {
+     "kind": "stat",
+     "title": "We listen a lot, but badly",
+     "body": "Sound expert Julian Treasure says we spend roughly 60% of our communication time listening, yet retain only about 25% of what we hear."
+    },
+    {
+     "kind": "idea",
+     "title": "Why we're losing the skill",
+     "body": "Treasure blames noisy surroundings, headphones that seal us in personal sound bubbles, and a hunger for quick sound bites over patient attention."
+    },
+    {
+     "kind": "idea",
+     "title": "Reset with silence",
+     "body": "His first exercise is three minutes of silence, or as close as you can get, each day. It resets your ears so you hear more clearly again."
+    },
+    {
+     "kind": "idea",
+     "title": "Use RASA in conversation",
+     "body": "Treasure's acronym for listening to people: Receive (pay attention), Appreciate (small noises like 'hmm'), Summarise what you heard, and Ask questions afterwards."
+    },
+    {
+     "kind": "try",
+     "title": "Try RASA once today",
+     "body": "In your next real conversation, don't plan your reply. Listen, summarise what they said in a sentence, then ask one question about it."
+    }
+   ]
+  },
+  {
+   "topic": "Creativity",
+   "video": {
+    "id": "MA8dK_QYM6g",
+    "title": "Find new inspiration with these time-tested approaches to creativity | Anthony Brandt | Big Think",
+    "speaker": "Anthony Brandt",
+    "channel": "Big Think",
+    "minutes": 4
+   },
+   "cards": [
+    {
+     "kind": "idea",
+     "title": "Familiar and new, together",
+     "body": "Composer Anthony Brandt says we're wired to want both novelty and predictability. Creative work lives in the sweet spot between them, and you find it by experimenting."
+    },
+    {
+     "kind": "idea",
+     "title": "Inspiration is a numbers game",
+     "body": "Brandt points to Beethoven's sketchbooks, full of attempt after attempt. Great ideas usually come from making lots of options and choosing, not from one lucky flash."
+    },
+    {
+     "kind": "idea",
+     "title": "Banish the eraser",
+     "body": "Brandt tells his composition students to keep every idea rather than wiping out early attempts. A bigger pile of options gives you more to choose from later."
+    },
+    {
+     "kind": "idea",
+     "title": "Scout near and far",
+     "body": "Don't just make small tweaks, like changing a colour. Push your options from slightly different all the way to wildly unusual to explore the full range."
+    },
+    {
+     "kind": "try",
+     "title": "Write seven answers",
+     "body": "Take a problem you're stuck on and write seven possible solutions, from sensible to silly. Keep all of them, then pick one to test this week."
+    }
+   ]
+  },
+  {
+   "topic": "Leadership",
+   "video": {
+    "id": "NzBqJNh8z2U",
+    "title": "Simon Sinek on How to Be a Great Leader & Inspire Excellence Around You",
+    "speaker": "Simon Sinek",
+    "channel": "Marie Forleo",
+    "minutes": 25
+   },
+   "cards": [
+    {
+     "kind": "idea",
+     "title": "Leaders put people first",
+     "body": "Simon Sinek's idea behind Leaders Eat Last: great leaders look after the wellbeing of their people before their own, and people repay that with trust and effort."
+    },
+    {
+     "kind": "idea",
+     "title": "Build a circle of safety",
+     "body": "When people feel safe from threats inside their own team, they stop protecting themselves and start working together against the real challenges outside."
+    },
+    {
+     "kind": "idea",
+     "title": "Trust has a chemistry",
+     "body": "Sinek links generous acts to oxytocin, a brain chemical tied to trust and bonding. Kindness and care from a leader make cooperation feel natural rather than forced."
+    },
+    {
+     "kind": "idea",
+     "title": "Leadership is daily and small",
+     "body": "Sinek treats leadership as a practice, not a title. Small, consistent acts of care count for more than occasional grand gestures."
+    },
+    {
+     "kind": "try",
+     "title": "Do one small act of care",
+     "body": "Today, ask one person you work with how they're really going, and follow up on something they mention. Do the same tomorrow with someone else."
+    }
+   ]
+  }
+ ]
+}

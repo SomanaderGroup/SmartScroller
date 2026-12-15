@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.youtube.com https://s.ytimg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://hzxokgpavnmbqhnkoyfb.supabase.co; frame-src https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<script>if (window.top !== window.self && /(^|\.)somanadergroup\.com$|\.github\.io$/.test(location.hostname)) { document.documentElement.style.display = "none"; try { window.top.location.replace(location.href); } catch (e) {} }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -208,6 +209,8 @@ main { flex: 1; min-height: 0; position: relative; }
 .scrim { position: fixed; inset: 0; background: rgba(8,12,18,.45); z-index: 20; display: flex; align-items: flex-end; justify-content: center; }
 .sheet { width: 100%; max-width: 520px; background: var(--surface); border-radius: 18px 18px 0 0; padding: 18px max(16px, env(safe-area-inset-left, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 12px; max-height: 80%; overflow-y: auto; border: 1px solid var(--line); }
 .sheet h3 { margin: 0; font-size: 1.1rem; }
+.btn.danger { background: #c62828; border-color: #c62828; color: #fff; }
+.linkbtn { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
 .sheet .sub { margin: 0; color: var(--muted); font-size: .85rem; font-family: var(--f-read); }
 .stash-opt { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--raised); text-align: left; width: 100%; }
 .stash-opt .box { width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid var(--muted); display: grid; place-items: center; flex: none; }
@@ -869,7 +872,7 @@ main { flex: 1; min-height: 0; position: relative; }
     if (S.saveTaste) S.saveTaste();
     changed("taste");
     paintTaste();
-    toast(!S.taste[id] ? "Cleared" : v > 0 ? "Noted. You'll see more like " + t.topic : "Noted. You'll see less of " + t.topic);
+    toast(!S.taste[id] ? "Cleared" : !S.saveTaste ? (v > 0 ? "Saved to your likes: " : "Saved as less of: ") + t.topic : v > 0 ? "Noted. You'll see more like " + t.topic : "Noted. You'll see less of " + t.topic);
   }
   // ---------- listen: read cards aloud with the device's own voice ----------
   const SPEECH = typeof window.speechSynthesis !== "undefined" && typeof window.SpeechSynthesisUtterance !== "undefined";
@@ -1372,7 +1375,7 @@ main { flex: 1; min-height: 0; position: relative; }
     const root = $("topics"); root.replaceChildren();
     root.append(h("h1", null, "Topics"),
       h("p", { class: "lede" }, "Each morning ten topics are picked from this list. Always means it shows up every day, Rotate means it takes turns, Off means it's skipped."),
-      h("p", { class: "legend" }, "Topic changes show up the next morning."));
+      h("p", { class: "legend" }, S.canEdit ? "Topic changes show up the next morning." : "Everyone gets the same topics for now, so these are set by SmartScroller. Choosing your own topics is coming soon."));
     const always = prefsPool().filter(t => modeOf(t) === "always").length;
     root.append(h("p", { class: "legend" }, always + " always · " + prefsPool().filter(t => modeOf(t) === "rotate").length + " rotating · " + prefsPool().filter(t => modeOf(t) === "off").length + " off"));
     const grid = h("div", { class: "topic-list" });
@@ -1387,7 +1390,7 @@ main { flex: 1; min-height: 0; position: relative; }
     const fmt = (o) => Object.entries(o).filter(([, n]) => n).sort((a, b) => b[1] - a[1]).map(([k, n]) => h("span", null, (n > 0 ? "\u2191 " : "\u2193 ") + k + (Math.abs(n) > 1 ? " \u00d7" + Math.abs(n) : "")));
     const tl = fmt(sc.topics), cl = fmt(sc.channels);
     root.append(h("h3", { style: "margin:22px 0 6px" }, "What you like"),
-      h("p", { class: "legend" }, "Tap More or Less on any video card. Each morning's picks lean towards topics and channels you like and away from ones you don't. Topics set to Always or Off above still win."),
+      h("p", { class: "legend" }, S.saveTaste ? "Tap More or Less on any video card. Each morning's picks lean towards topics and channels you like and away from ones you don't. Topics set to Always or Off above still win." : "Tap More or Less on any video card to keep a list of what you like. It will shape your own picks once personal topics arrive."),
       tl.length || cl.length ? h("div", { class: "likes" }, ...tl, ...cl) : h("p", { class: "legend" }, "No likes yet."));
     if (S.canEdit) {
       const inp = h("input", { id: "newtopic", placeholder: "Add a topic, e.g. Parenting", maxlength: "32", "aria-label": "New topic" });
@@ -1570,6 +1573,15 @@ main { flex: 1; min-height: 0; position: relative; }
       root.append(h("div", { class: "acct" }, h("p", { style: "margin:0" }, "Sign in inside the SmartScroller iPhone app to sync your stashes, seen cards and likes between your devices.")));
       return;
     }
+    if (A.pending) {
+      const pd = A.pending;
+      root.append(h("div", { class: "acct", role: "alertdialog", "aria-label": "Confirm sign-in" },
+        h("p", { style: "margin:0;font-weight:600" }, "Sign in as " + pd.email + "?"),
+        h("p", { style: "margin:0" }, pd.was ? "You're signed in as " + pd.was + ". Continuing switches this phone to the other account." : "A sign-in link opened the app. Continue only if this is your own account, for example after confirming your email."),
+        h("p", { class: "legend" }, "Your stashes, journal and progress on this phone will be synced to that account."),
+        h("div", { class: "row" }, h("button", { class: "btn primary", type: "button", onclick: () => A.acceptPending(true) }, "Yes, that's me"), h("button", { class: "btn", type: "button", onclick: () => A.acceptPending(false) }, "No, cancel"))));
+      return;
+    }
     if (!A.user) {
       if (A.checkCap && !A.cap) A.checkCap();
       const cap = A.cap;
@@ -1618,7 +1630,27 @@ main { flex: 1; min-height: 0; position: relative; }
       h("label", null, "Interests"), picks,
       authErr ? h("p", { class: "err", role: "alert" }, authErr) : null,
       h("div", { class: "row" }, h("button", { class: "btn primary", type: "submit" }, "Save profile"), h("button", { class: "btn", type: "button", onclick: async () => { await A.signOut(); renderProfile(); } }, "Sign out")),
-      h("p", { class: "legend" }, "To delete your account and data, email support@somanadergroup.com. ", h("a", { href: PRIVACY_URL, target: "_blank", rel: "noopener" }, "Privacy policy"))));
+      h("p", { class: "legend" }, h("a", { href: PRIVACY_URL, target: "_blank", rel: "noopener" }, "Privacy policy"), " · ", h("button", { class: "linkbtn", type: "button", onclick: () => confirmDelete() }, "Delete my account"))));
+  }
+  function confirmDelete() {
+    const A = S.account; if (!A || !A.user) return;
+    const close = () => scrim.remove();
+    const err = h("p", { class: "err", role: "alert", hidden: true });
+    const del = h("button", { class: "btn danger", type: "button", onclick: async () => {
+      del.disabled = true; keepBtn.disabled = true; err.hidden = true;
+      const r = await A.deleteAccount();
+      if (r.error) { err.textContent = r.error; err.hidden = false; del.disabled = false; keepBtn.disabled = false; return; }
+      close(); toast("Your account and its synced data are deleted. Everything on this phone stays here."); renderProfile();
+    } }, "Delete account");
+    const keepBtn = h("button", { class: "btn", type: "button", onclick: close }, "Keep my account");
+    const sheet = h("div", { class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": "Delete your account" },
+      h("h3", null, "Delete your account?"),
+      h("p", { class: "sub" }, "This permanently deletes " + (A.user.email || "your account") + " and everything synced to it: your profile, stashes, journal, Sparks, badges and quiz progress. It can't be undone."),
+      h("p", { class: "sub" }, "Cards and progress already on this phone stay here, and you can keep using SmartScroller without an account."),
+      err, h("div", { class: "row" }, del, keepBtn));
+    const scrim = h("div", { class: "scrim", onclick: (e) => { if (e.target === scrim) close(); } }, sheet);
+    scrim.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+    document.body.append(scrim); keepBtn.focus();
   }
 
   // ---------- create: your own link or topic into cards ----------
@@ -1962,10 +1994,30 @@ main { flex: 1; min-height: 0; position: relative; }
       } catch (e) { pulling = false; if (A.user) setStatus(syncErr(e)); }
     }
     A.pull = pull;
+    // a sign-in link this phone didn't start (for example the email confirmation link, or a link from someone else)
+    A.acceptPending = async (yes) => {
+      const p = A.pending; A.pending = null;
+      if (!p) return;
+      if (!yes) { toast("Cancelled. Nothing was changed."); renderProfile(); return; }
+      if (A.user) { clearTimeout(pushTimer); await push(); }
+      keep(p.j); toast("Signed in. Your progress is syncing."); renderProfile(); await pull();
+    };
+    // delete the account and everything stored with it (the database removes the profile and synced progress too)
+    A.deleteAccount = async () => {
+      try { await rest("rpc/delete_my_account", { method: "POST", body: "{}" }); }
+      catch (e) {
+        if (e.message === "signed_out") return { error: "You've been signed out. Sign in again, then delete." };
+        if (e.status === 404 || e.code === "PGRST202") return { error: "Deleting from the app isn't switched on yet. Email support@somanadergroup.com and we'll delete it for you." };
+        return { error: e instanceof TypeError ? "Couldn't reach the server. Check your connection." : "Couldn't delete the account: " + e.message };
+      }
+      clearTimeout(pushTimer); sess = null; store("tenfold.app.auth", null); A.user = null; A.profile = null; A.status = ""; A.cap = null;
+      return {};
+    };
     // sign in with Google: Supabase sends us back here with the session in the address
     A.providers = ["google"];
     A.oauth = (provider) => {
       const back = location.origin + location.pathname;
+      store("tenfold.oauth.start", Date.now());
       location.href = SB_URL + "/auth/v1/authorize?provider=" + encodeURIComponent(provider) + "&redirect_to=" + encodeURIComponent(back);
     };
     const hp = new URLSearchParams(location.hash.replace(/^#/, ""));
@@ -1976,8 +2028,12 @@ main { flex: 1; min-height: 0; position: relative; }
           const r = await fetch(SB_URL + "/auth/v1/user", { headers: { apikey: SB_KEY, Authorization: "Bearer " + hp.get("access_token") } });
           const u = await r.json();
           if (!r.ok || !u.id) throw new Error("user");
-          keep({ access_token: hp.get("access_token"), refresh_token: hp.get("refresh_token"), expires_in: +hp.get("expires_in") || 3600, user: u });
-          toast("Signed in. Your progress is syncing."); setView("profile"); await pull();
+          const j = { access_token: hp.get("access_token"), refresh_token: hp.get("refresh_token"), expires_in: +hp.get("expires_in") || 3600, user: u };
+          const started = store("tenfold.oauth.start"); store("tenfold.oauth.start", null);
+          const ours = started && Date.now() - started < 15 * 60000;
+          if (A.user && A.user.id === u.id) { keep(j); setView("profile"); await pull(); return; }
+          if (!ours || A.user) { A.pending = { j, email: u.email || "an account", was: A.user && A.user.email }; setView("profile"); return; }
+          keep(j); toast("Signed in. Your progress is syncing."); setView("profile"); await pull();
         } catch (e) { toast("Couldn't finish signing in. Try again."); }
       })();
     } else if (hp.get("error_description") || hp.get("error")) {

@@ -304,6 +304,32 @@ main { flex: 1; min-height: 0; position: relative; }
   .sheet { animation: up .22s ease-out; }
   @keyframes up { from { transform: translateY(24px); opacity: .6 } to { transform: none; opacity: 1 } }
 }
+/* profile header, photo and about page */
+.me { display: flex; align-items: center; gap: 14px; }
+.me .who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.me h1 { margin: 0; overflow-wrap: anywhere; }
+.me .who span { color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; }
+.me .who .row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 4px; }
+.avatar { position: relative; flex: none; width: 64px; height: 64px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--accent); display: grid; place-items: center; padding: 0; overflow: hidden; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.avatar svg { width: 30px; height: 30px; }
+.avatar .cam { position: absolute; right: 2px; bottom: 2px; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; }
+.avatar .cam svg { width: 12px; height: 12px; }
+#profilebtn.has-pic { padding: 0; width: 30px; height: 30px; border-radius: 50%; overflow: hidden; justify-content: center; }
+#profilebtn.has-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#profilebtn.has-pic[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 1px; }
+.linkbtn.small { font-size: .82rem; }
+.abouthead { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 8px 0 4px; }
+.abouthead img { width: 72px; height: 72px; border-radius: 17px; box-shadow: var(--shadow); }
+.abouthead h1 { margin: 6px 0 0; }
+.abouthead .tag { margin: 0; color: var(--muted); font-weight: 500; }
+.links { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.links a { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 13px 16px; color: var(--ink); text-decoration: none; border-top: 1px solid var(--line); }
+.links a:first-child { border-top: 0; }
+.links a span { display: flex; flex-direction: column; gap: 2px; }
+.links a small { color: var(--muted); font-size: .8rem; }
+.links a svg { width: 14px; height: 14px; color: var(--muted); flex: none; }
+.backbtn { align-self: flex-start; }
 .splash { position: fixed; inset: 0; z-index: 50; background: var(--bg); display: grid; place-items: center; transition: opacity .3s; }
 .splash img { width: 96px; height: 96px; border-radius: 22px; box-shadow: var(--shadow); }
 .splash.gone { opacity: 0; pointer-events: none; }
@@ -341,6 +367,7 @@ main { flex: 1; min-height: 0; position: relative; }
     <section class="view page gutter" id="view-create" hidden><div class="page-inner" id="create"></div></section>
     <section class="view page gutter" id="view-review" hidden><div class="page-inner" id="review"></div></section>
     <section class="view page gutter" id="view-profile" hidden><div class="page-inner" id="profile"></div></section>
+    <section class="view page gutter" id="view-about" hidden><div class="page-inner" id="about"></div></section>
     <section class="view page gutter" id="view-search" hidden><div class="page-inner" id="search"></div></section>
     <section class="view page gutter" id="view-topics" hidden><div class="page-inner" id="topics"></div></section>
   </main>
@@ -351,6 +378,7 @@ main { flex: 1; min-height: 0; position: relative; }
   "use strict";
   // ---------- earning settings (leave empty to switch off) ----------
   // Amazon Associates Australia tracking tag, e.g. "smartscroll-22". Empty: book links are plain Amazon searches.
+  const APP_RELEASE = "17 Dec 2026";
   const AMAZON_AU_TAG = "smartscroller-22";
   // Ko-fi page address, e.g. "https://ko-fi.com/smartscroller". Empty: the tip link is hidden.
   const KOFI_URL = "https://ko-fi.com/smartscroller";
@@ -884,6 +912,7 @@ main { flex: 1; min-height: 0; position: relative; }
     S.watch = {}; store("tenfold.watch", S.watch);
     S.journal = {}; store("tenfold.journal", S.journal);
     S.gami = { months: {}, badges: {}, fin: {}, firsts: {}, qrun: 0, qbest: 0, best: 0 }; store("tenfold.gami", S.gami);
+    store(AVATAR_KEY, null);
   }
   function askAddLocal(email) {
     return new Promise(resolve => {
@@ -1459,7 +1488,7 @@ main { flex: 1; min-height: 0; position: relative; }
   // ---------- views ----------
   function setView(v) {
     S.view = v;
-    ["today", "stashes", "create", "review", "topics", "search", "profile"].forEach(k => { $("view-" + k).hidden = k !== v; const t = $("tab-" + k); if (t) t.setAttribute("aria-pressed", k === v ? "true" : "false"); });
+    ["today", "stashes", "create", "review", "topics", "search", "profile", "about"].forEach(k => { $("view-" + k).hidden = k !== v; const t = $("tab-" + k); if (t) t.setAttribute("aria-pressed", k === v ? "true" : "false"); });
     $("searchbtn").setAttribute("aria-pressed", v === "search" ? "true" : "false");
     document.querySelector(".railwrap").hidden = v !== "today";
     if (v === "today" && !slides.length) renderFeed();
@@ -1469,7 +1498,8 @@ main { flex: 1; min-height: 0; position: relative; }
     if (v === "create") renderCreate();
     if (v === "profile") renderProfile();
     if (v === "review") renderReview();
-    $("profilebtn").setAttribute("aria-pressed", v === "profile" ? "true" : "false");
+    if (v === "about") renderAbout();
+    $("profilebtn").setAttribute("aria-pressed", v === "profile" || v === "about" ? "true" : "false");
   }
   $("tab-today").onclick = () => setView("today");
   $("tab-stashes").onclick = () => setView("stashes");
@@ -1591,6 +1621,104 @@ main { flex: 1; min-height: 0; position: relative; }
   $("goalring").onclick = () => setView("profile");
   $("profilebtn").onclick = () => setView(S.view === "profile" ? "today" : "profile");
 
+  // ---------- profile photo ----------
+  // the photo is shrunk on the phone to 128 x 128 (about 10 KB) and kept in the member's own profile row
+  const AVATAR_KEY = "tenfold.avatar", AVATAR_MAX = 14000;
+  const PERSON_SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="5.5" r="2.8"/><path d="M2.5 14c.8-2.8 3-4.2 5.5-4.2s4.7 1.4 5.5 4.2"/></svg>';
+  const CAMERA_SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 5.5h2.5L6 3.5h4l1.5 2H14v7H2z"/><circle cx="8" cy="8.8" r="2.2"/></svg>';
+  function okAvatar(v) { return typeof v === "string" && v.length <= 20000 && /^data:image\/(jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(v); }
+  function avatarSrc() {
+    const A = S.account; if (!A || !A.user) return null;
+    const P = A.profile;
+    if (P && "avatar" in P) return okAvatar(P.avatar) ? P.avatar : null;   // synced photo wins once photos are switched on
+    const l = store(AVATAR_KEY);
+    return l && l.uid === A.user.id && okAvatar(l.src) ? l.src : null;
+  }
+  function paintAvatar() {
+    const b = $("profilebtn"); if (!b) return;
+    const src = avatarSrc();
+    b.classList.toggle("has-pic", !!src);
+    if (src) b.replaceChildren(h("img", { src, alt: "" })); else b.innerHTML = PERSON_SVG;
+  }
+  function loadImage(file) {
+    return new Promise((res, rej) => { const url = URL.createObjectURL(file), i = new Image(); i.onload = () => res({ i, url }); i.onerror = () => { URL.revokeObjectURL(url); rej(new Error("bad image")); }; i.src = url; });
+  }
+  async function shrinkPhoto(file) {
+    const { i, url } = await loadImage(file);
+    try {
+      const w = i.naturalWidth, ht = i.naturalHeight, side = Math.min(w, ht);
+      if (!side) return null;
+      // centre square crop, scaled down in two steps so it stays smooth
+      const mid = document.createElement("canvas"), m = Math.min(side, 512); mid.width = mid.height = m;
+      const mx = mid.getContext("2d"); mx.imageSmoothingQuality = "high";
+      mx.drawImage(i, (w - side) / 2, (ht - side) / 2, side, side, 0, 0, m, m);
+      const c = document.createElement("canvas"), N = 128; c.width = c.height = N;
+      const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.fillStyle = "#ffffff"; x.fillRect(0, 0, N, N);
+      x.drawImage(mid, 0, 0, m, m, 0, 0, N, N);
+      for (const q of [0.82, 0.7, 0.55, 0.4]) { const d = c.toDataURL("image/jpeg", q); if (d.length <= AVATAR_MAX && okAvatar(d)) return d; }
+      return null;
+    } finally { URL.revokeObjectURL(url); }
+  }
+  function pickPhoto() {
+    const A = S.account; if (!A || !A.user) return;
+    const inp = h("input", { type: "file", accept: "image/*", style: "position:fixed;left:-9999px" });
+    inp.onchange = async () => {
+      const f = inp.files && inp.files[0]; inp.remove(); if (!f) return;
+      if (f.size > 40 * 1024 * 1024) { toast("That photo is too big. Try another one."); return; }
+      let d = null; try { d = await shrinkPhoto(f); } catch (e) {}
+      if (!d) { toast("Couldn't use that photo. Try a different one."); return; }
+      const r = await A.saveAvatar(d);
+      toast(r.error || (r.local ? "Photo saved on this phone. It will sync to your other devices soon." : "Profile photo updated"));
+      paintAvatar(); if (S.view === "profile") renderProfile();
+    };
+    document.body.append(inp); inp.click();
+  }
+  async function removePhoto() {
+    const A = S.account; if (!A || !A.user) return;
+    const r = await A.saveAvatar(null);
+    toast(r.error || "Profile photo removed");
+    paintAvatar(); if (S.view === "profile") renderProfile();
+  }
+  function meHeader() {
+    const A = S.account, signedIn = !!(A && A.user && !A.pending);
+    const src = signedIn ? avatarSrc() : null;
+    const P = signedIn && A.profile || {};
+    const name = signedIn ? (P.display_name || String(A.user.email || "").split("@")[0] || "Your profile") : "Profile";
+    const pic = h(signedIn ? "button" : "div", signedIn ? { class: "avatar", type: "button", "aria-label": src ? "Change profile photo" : "Add a profile photo", onclick: pickPhoto } : { class: "avatar", "aria-hidden": "true" },
+      src ? h("img", { src, alt: "" }) : h("span", { html: PERSON_SVG, style: "display:grid" }),
+      signedIn ? h("span", { class: "cam", html: CAMERA_SVG, "aria-hidden": "true" }) : null);
+    const about = h("button", { class: "linkbtn small", type: "button", onclick: () => setView("about") }, "About SmartScroller");
+    return h("div", { class: "me" }, pic,
+      h("div", { class: "who" }, h("h1", null, name),
+        signedIn ? h("span", null, A.user.email || "Signed in") : h("span", null, A ? "Sign in below to add your name and photo." : "Your progress on this device."),
+        h("div", { class: "row" },
+          signedIn ? h("button", { class: "linkbtn small", type: "button", onclick: pickPhoto }, src ? "Change photo" : "Add photo") : null,
+          signedIn && src ? h("button", { class: "linkbtn small", type: "button", onclick: removePhoto }, "Remove photo") : null,
+          about)));
+  }
+
+  // ---------- about ----------
+  const SITE = "https://somanadergroup.com";
+  const CHEVRON_SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3l5 5-5 5"/></svg>';
+  function renderAbout() {
+    const root = $("about"); if (!root) return;
+    const link = (href, title, sub) => h("a", { href, target: "_blank", rel: "noopener" }, h("span", null, title, h("small", null, sub)), h("i", { html: CHEVRON_SVG, "aria-hidden": "true", style: "display:grid" }));
+    root.replaceChildren(
+      h("button", { class: "btn backbtn", type: "button", onclick: () => setView("profile") }, "\u2039 Profile"),
+      h("div", { class: "abouthead" }, h("img", { src: "icons/icon-192.png", alt: "" }), h("h1", null, "SmartScroller"), h("p", { class: "tag" }, "Scroll less. Learn more.")),
+      h("p", { class: "lede" }, "SmartScroller turns spare minutes into learning. Every morning there are 10 new topics, each a short video from a book summary, explainer, lecture or expert talk, turned into 5 swipeable idea cards."),
+      h("p", { class: "lede" }, "Stash the ideas you want to keep, test yourself in Review, listen to cards hands-free, and earn Sparks and badges as you go. It's free, with no ads."),
+      h("h2", null, "Find out more"),
+      h("div", { class: "links" },
+        link(SITE + "/smartscroller/features/", "Features", "Everything SmartScroller can do"),
+        link(SITE + "/smartscroller/install/", "Add it to your iPhone", "Install from Safari in a few taps"),
+        link(SITE + "/smartscroller/story/", "Our story", "Why SmartScroller was made"),
+        link(PRIVACY_URL, "Privacy policy", "What we collect and how we keep it safe"),
+        link("mailto:support@somanadergroup.com", "Contact support", "support@somanadergroup.com"),
+        link(SITE + "/", "Somanader Group", "The family publisher behind SmartScroller")),
+      h("p", { class: "legend", style: "text-align:center" }, "SmartScroller release " + APP_RELEASE + " \u00b7 \u00a9 " + new Date().getFullYear() + " Somanader Group"));
+  }
+
   // ---------- profile and sign in ----------
   let authMode = "in", authErr = "";
   function renderProfile() {
@@ -1608,7 +1736,8 @@ main { flex: 1; min-height: 0; position: relative; }
   }
   function renderProfileMain(root) {
     root.replaceChildren();
-    root.append(h("h1", null, "Profile"));
+    root.append(meHeader());
+    paintAvatar();
     const A = S.account;
     // progress works without an account
     const days = S.days.filter(d => Array.isArray(d.topics));
@@ -1683,7 +1812,7 @@ main { flex: 1; min-height: 0; position: relative; }
     const chosen = new Set(P.interests || []);
     const picks = h("div", { class: "picks" }, prefsPool().map(t => h("button", { type: "button", style: "--hue:" + hue(t), "aria-pressed": chosen.has(t) ? "true" : "false", onclick: (e) => { chosen.has(t) ? chosen.delete(t) : chosen.add(t); e.currentTarget.setAttribute("aria-pressed", chosen.has(t) ? "true" : "false"); } }, t)));
     root.append(h("form", { class: "acct", onsubmit: async (e) => { e.preventDefault(); const r = await A.saveProfile({ display_name: name.value.trim(), daily_goal: +goalSel.value, interests: [...chosen] }); authErr = r && r.error ? r.error : ""; paintGoal(); if (!authErr) toast("Profile saved"); renderProfile(); } },
-      h("div", { class: "row", style: "justify-content:space-between" }, h("strong", null, A.user.email || "Signed in"), h("span", { class: "resultcount" }, A.status || "")),
+      h("div", { class: "row", style: "justify-content:space-between" }, h("strong", null, "Account settings"), h("span", { class: "resultcount" }, A.status || "")),
       h("label", null, "Your name", name), h("label", null, "Daily goal", goalSel),
       h("label", null, "Interests"), picks,
       authErr ? h("p", { class: "err", role: "alert" }, authErr) : null,
@@ -2006,7 +2135,7 @@ main { flex: 1; min-height: 0; position: relative; }
       try { const t = await token(); if (t) await fetch(SB_URL + "/auth/v1/logout", { method: "POST", headers: { apikey: SB_KEY, Authorization: "Bearer " + t } }); } catch (e) {}
       sess = null; store("tenfold.app.auth", null); A.user = null; A.profile = null; A.status = "";
       wipeLocalData(); store(OWNER, null);
-      paintStashButtons(); paintTaste(); paintGoal(); if (S.view === "today") renderFeed();
+      paintAvatar(); paintStashButtons(); paintTaste(); paintGoal(); if (S.view === "today") renderFeed();
       toast("Signed out. Your data is safe in your account.");
       return {};
     };
@@ -2016,6 +2145,20 @@ main { flex: 1; min-height: 0; position: relative; }
         if (e.message === "signed_out") return { error: "You've been signed out. Please sign in again." };
         const missing = e.status === 404 || e.code === "42P01" || e.code === "PGRST205" || /does not exist|schema cache/i.test(e.message);
         return { error: missing ? "Profile tables aren't set up yet (" + e.message + ")" : "Couldn't save your profile: " + e.message };
+      }
+    };
+    // profile photo: always kept on this phone for this account, and synced once the avatar column exists (supabase/add-avatar.sql)
+    A.saveAvatar = async (src) => {
+      if (!A.user) return { error: "Please sign in first." };
+      const uid = A.user.id;
+      store(AVATAR_KEY, src ? { uid, src } : null);
+      try {
+        await rest("profiles", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ id: uid, avatar: src, updated_at: new Date().toISOString() }) });
+        A.profile = { ...(A.profile || {}), avatar: src }; return {};
+      } catch (e) {
+        if (e.message === "signed_out") return { error: "You've been signed out. Please sign in again." };
+        if (e.code === "PGRST204" || /avatar/i.test(e.message)) { if (A.profile) delete A.profile.avatar; return { local: true }; }
+        return { local: true, error: e instanceof TypeError ? "Saved on this phone. It will sync when you're back online." : "Saved on this phone, but couldn't sync it: " + e.message };
       }
     };
     function setStatus(t) { A.status = t; if (S.view === "profile") { const el = document.querySelector("#profile .acct .resultcount"); if (el) el.textContent = t; } }
@@ -2051,6 +2194,11 @@ main { flex: 1; min-height: 0; position: relative; }
         if (!owned()) { pulling = false; return; }
         const [st, pr] = await Promise.all([rest("user_state?select=*&user_id=eq." + A.user.id), rest("profiles?select=*&id=eq." + A.user.id)]);
         A.profile = pr && pr[0] || A.profile;
+        if (A.profile && "avatar" in A.profile && !A.profile.avatar) {   // photos just switched on: send up one saved on this phone
+          const l = store(AVATAR_KEY);
+          if (l && l.uid === A.user.id && okAvatar(l.src)) rest("profiles?id=eq." + A.user.id, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ avatar: l.src }) }).then(() => { A.profile.avatar = l.src; paintAvatar(); }).catch(() => {});
+        }
+        paintAvatar();
         const remote = st && st[0];
         if (remote) {
           (remote.seen || []).forEach(id => S.seen.add(id)); store("tenfold.seen", [...S.seen].slice(-3000));
@@ -2096,9 +2244,10 @@ main { flex: 1; min-height: 0; position: relative; }
         return { error: e instanceof TypeError ? "Couldn't reach the server. Check your connection." : "Couldn't delete the account: " + e.message };
       }
       clearTimeout(pushTimer); sess = null; store("tenfold.app.auth", null); A.user = null; A.profile = null; A.status = ""; A.cap = null;
-      store(OWNER, null);
+      store(OWNER, null); store(AVATAR_KEY, null); paintAvatar();
       return {};
     };
+    paintAvatar();   // show this account's photo in the top bar straight away
     // sign in with Google: Supabase sends us back here with the session in the address
     A.providers = ["google"];
     A.oauth = (provider) => {

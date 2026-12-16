@@ -855,6 +855,36 @@ main { flex: 1; min-height: 0; position: relative; }
     Object.entries(r || {}).forEach(([k, e]) => { const m = S.journal[k]; if (e && (!m || (e.at || "") > (m.at || ""))) S.journal[k] = e; });
     store("tenfold.journal", S.journal);
   }
+  // personal data on this phone belongs to one account at a time (tenfold.app.owner holds that account's id)
+  function hasLocalData() {
+    const any = (o) => o && Object.keys(o).length > 0, G = S.gami || {};
+    return S.stash.items.length > 0 || S.seen.size > 0 || any(S.journal) || any(S.review) || any(S.activity) || any(S.watch) || any(S.taste) || any(G.months) || any(G.badges) || any(G.fin);
+  }
+  function wipeLocalData() {
+    clearTimeout(gamiTimer);
+    S.stash = { lists: [{ id: "keep", name: "Keep" }], items: [] }; store("tenfold.app.stash", S.stash);
+    S.seen = new Set(); store("tenfold.seen", []);
+    S.taste = {}; store("tenfold.taste", S.taste);
+    S.review = {}; store("tenfold.review", S.review);
+    S.activity = {}; store("tenfold.activity", S.activity);
+    S.watch = {}; store("tenfold.watch", S.watch);
+    S.journal = {}; store("tenfold.journal", S.journal);
+    S.gami = { months: {}, badges: {}, fin: {}, firsts: {}, qrun: 0, qbest: 0, best: 0 }; store("tenfold.gami", S.gami);
+  }
+  function askAddLocal(email) {
+    return new Promise(resolve => {
+      const answer = (yes) => { scrim.remove(); resolve(yes); };
+      const yesBtn = h("button", { class: "btn primary", type: "button", onclick: () => answer(true) }, "Yes, add them");
+      const noBtn = h("button", { class: "btn", type: "button", onclick: () => answer(false) }, "No, clear them");
+      const sheet = h("div", { class: "sheet", role: "alertdialog", "aria-modal": "true", "aria-label": "Add this phone's saved cards to your account" },
+        h("h3", null, "Add this phone's saved cards to your account?"),
+        h("p", { class: "sub" }, "This phone has stashes, progress or journal notes saved from before you signed in. If they're yours, add them to " + (email || "your account") + "."),
+        h("p", { class: "sub" }, "If they belong to someone else, choose No and they'll be cleared from this phone."),
+        h("div", { class: "row" }, yesBtn, noBtn));
+      const scrim = h("div", { class: "scrim" }, sheet);
+      document.body.append(scrim); noBtn.focus();
+    });
+  }
 
   // ---------- taste: what you like ----------
   function tasteScores(votes) {
@@ -1629,7 +1659,7 @@ main { flex: 1; min-height: 0; position: relative; }
       h("label", null, "Your name", name), h("label", null, "Daily goal", goalSel),
       h("label", null, "Interests"), picks,
       authErr ? h("p", { class: "err", role: "alert" }, authErr) : null,
-      h("div", { class: "row" }, h("button", { class: "btn primary", type: "submit" }, "Save profile"), h("button", { class: "btn", type: "button", onclick: async () => { await A.signOut(); renderProfile(); } }, "Sign out")),
+      h("div", { class: "row" }, h("button", { class: "btn primary", type: "submit" }, "Save profile"), h("button", { class: "btn", type: "button", onclick: async () => { const r = await A.signOut(); authErr = r && r.error ? r.error : ""; renderProfile(); } }, "Sign out")),
       h("p", { class: "legend" }, h("a", { href: PRIVACY_URL, target: "_blank", rel: "noopener" }, "Privacy policy"), " · ", h("button", { class: "linkbtn", type: "button", onclick: () => confirmDelete() }, "Delete my account"))));
   }
   function confirmDelete() {
@@ -1872,6 +1902,24 @@ main { flex: 1; min-height: 0; position: relative; }
     let sess = store("tenfold.app.auth");
     const A = { user: sess && sess.user || null, profile: null, status: "" };
     S.account = A;
+    const OWNER = "tenfold.app.owner";
+    function owned() { return !!(A.user && store(OWNER) === A.user.id); }
+    // someone already signed in before this check existed: their phone data has been syncing to their own account, so it's theirs
+    if (A.user && !store(OWNER)) store(OWNER, A.user.id);
+    let claiming = null;
+    // before any merge, make sure the data on this phone belongs to the account signing in
+    function claim() {
+      if (owned()) return Promise.resolve();
+      if (claiming) return claiming;
+      const u = A.user;
+      claiming = (async () => {
+        const owner = store(OWNER);
+        if (owner && owner !== u.id) wipeLocalData();                                   // another account's data: never carry it across
+        else if (!owner && hasLocalData() && !(await askAddLocal(u.email))) wipeLocalData();   // saved before anyone signed in: ask once
+        if (A.user && A.user.id === u.id) store(OWNER, u.id);
+      })().finally(() => { claiming = null; });
+      return claiming;
+    }
     function msg(j, fallback) { const m = j && (j.msg || j.error_description || j.message || j.error); return m ? String(m).replace(/^./, c => c.toUpperCase()) : fallback; }
     async function authCall(path, body) {
       const r = await fetch(SB_URL + "/auth/v1/" + path, { method: "POST", headers: { apikey: SB_KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -1925,8 +1973,14 @@ main { flex: 1; min-height: 0; position: relative; }
       keep(r.j); await pull(); return { note: "Signed in. Your progress is syncing." };
     };
     A.signOut = async () => {
+      clearTimeout(pushTimer);
+      if (owned() && !(await push())) return { error: "Your latest changes haven't synced yet, so you're still signed in. Check your connection and try again." };
       try { const t = await token(); if (t) await fetch(SB_URL + "/auth/v1/logout", { method: "POST", headers: { apikey: SB_KEY, Authorization: "Bearer " + t } }); } catch (e) {}
-      sess = null; store("tenfold.app.auth", null); A.user = null; A.profile = null; A.status = ""; toast("Signed out. Everything stays on this phone.");
+      sess = null; store("tenfold.app.auth", null); A.user = null; A.profile = null; A.status = "";
+      wipeLocalData(); store(OWNER, null);
+      paintStashButtons(); paintTaste(); paintGoal(); if (S.view === "today") renderFeed();
+      toast("Signed out. Your data is safe in your account.");
+      return {};
     };
     A.saveProfile = async (p) => {
       try { await rest("profiles", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ id: A.user.id, ...p, updated_at: new Date().toISOString() }) }); A.profile = { ...(A.profile || {}), ...p }; return {}; }
@@ -1940,7 +1994,7 @@ main { flex: 1; min-height: 0; position: relative; }
     function syncErr(e) { return e instanceof TypeError ? "Not synced yet: offline" : "Not synced: " + (e && e.message || "error"); }
         let pushTimer = null, pulling = false; const opt = { review: true, activity: true, watch: true, gami: true, journal: true };
     async function push() {
-      if (!A.user) return;
+      if (!owned()) return false;
       try {
         const row = { user_id: A.user.id, stash: S.stash, seen: [...S.seen].slice(-3000), taste: S.taste, updated_at: new Date().toISOString() };
         if (opt.review) row.review = S.review;
@@ -1957,13 +2011,16 @@ main { flex: 1; min-height: 0; position: relative; }
           }
         }
         setStatus("Synced " + new Date().toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }));
-      } catch (e) { setStatus(syncErr(e)); }
+        return true;
+      } catch (e) { setStatus(syncErr(e)); return false; }
     }
     A.changed = () => { if (!A.user || pulling) return; clearTimeout(pushTimer); pushTimer = setTimeout(push, 2500); };
     async function pull() {
       if (!A.user) return;
       pulling = true;
       try {
+        await claim();
+        if (!owned()) { pulling = false; return; }
         const [st, pr] = await Promise.all([rest("user_state?select=*&user_id=eq." + A.user.id), rest("profiles?select=*&id=eq." + A.user.id)]);
         A.profile = pr && pr[0] || A.profile;
         const remote = st && st[0];
@@ -2011,6 +2068,7 @@ main { flex: 1; min-height: 0; position: relative; }
         return { error: e instanceof TypeError ? "Couldn't reach the server. Check your connection." : "Couldn't delete the account: " + e.message };
       }
       clearTimeout(pushTimer); sess = null; store("tenfold.app.auth", null); A.user = null; A.profile = null; A.status = ""; A.cap = null;
+      store(OWNER, null);
       return {};
     };
     // sign in with Google: Supabase sends us back here with the session in the address

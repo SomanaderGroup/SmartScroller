@@ -1,0 +1,389 @@
+{
+ "date": "2026-12-20",
+ "generatedAt": "2026-12-16T18:45:54Z",
+ "topics": [
+  {
+   "topic": "Learning",
+   "video": {
+    "id": "2X4EKHL5g1Y",
+    "title": "How to Use Science-Based Strategies for Better Learning",
+    "speaker": "Tina Huang",
+    "channel": "Tina Huang",
+    "minutes": 12,
+    "book": {
+     "title": "Make It Stick",
+     "author": "Peter C. Brown, Henry L. Roediger III and Mark A. McDaniel"
+    }
+   },
+   "cards": [
+    {
+     "kind": "idea",
+     "title": "Rereading feels good but fools you",
+     "body": "Highlighting and rereading make material feel familiar, and familiarity is easily mistaken for understanding. The authors of Make It Stick call this an illusion of knowing."
+    },
+    {
+     "kind": "idea",
+     "title": "Testing is a learning tool, not just a check",
+     "body": "Pulling an answer out of memory strengthens it far more than looking at it again. Frequent, low-stakes quizzing beats one big review session."
+    },
+    {
+     "kind": "idea",
+     "title": "Space it out",
+     "body": "Practice spread over days, with sleep in between, sticks better than cramming. A bit of forgetting before you revisit makes the next recall work harder, and that effort builds memory."
+    },
+    {
+     "kind": "idea",
+     "title": "Mix it up",
+     "body": "Interleaving means alternating topics or problem types instead of drilling one block at a time. It feels slower, but it teaches you to tell similar problems apart and apply skills in new places."
+    },
+    {
+     "kind": "try",
+     "title": "Quiz yourself before you reread",
+     "body": "Pick something you read this week. Close it, write down everything you remember on a blank page, then check what you missed."
+    }
+   ]
+  },
+  {
+   "topic": "Mindfulness",
+   "video": {
+    "id": "aPlG_w40qOE",
+    "title": "The Science of Mindfulness | Dr. Ron Siegel | Talks at Google",
+    "speaker": "Ron Siegel",
+    "channel": "Talks at Google",
+    "minutes": 65
+   },
+   "cards": [
+    {
+     "kind": "idea",
+     "title": "Built for survival, not happiness",
+     "body": "Siegel argues our brains evolved to keep us alive, so they over-weight threats. Bad experiences stick like velcro, while good ones slide off like Teflon."
+    },
+    {
+     "kind": "idea",
+     "title": "Avoiding discomfort makes it worse",
+     "body": "Much suffering comes from trying to escape unpleasant feelings. Siegel links this experiential avoidance to anxiety, depression and addiction, and frames mindfulness as learning to stay with discomfort instead."
+    },
+    {
+     "kind": "idea",
+     "title": "What mindfulness actually is",
+     "body": "It comes from the Pali word sati: awareness, attention and remembering to come back to the present. Siegel adds acceptance and kindness towards whatever you notice."
+    },
+    {
+     "kind": "stat",
+     "title": "Fewer depression relapses",
+     "body": "Siegel describes a study of mindfulness-based cognitive therapy for recurrent depression: after a year, about two-thirds of the group had not relapsed, against roughly a third of those on usual treatment."
+    },
+    {
+     "kind": "try",
+     "title": "Three breaths, three times today",
+     "body": "Before your next three meals, stop and follow three slow breaths all the way in and out. When your mind wanders, simply notice and come back."
+    }
+   ]
+  },
+  {
+   "topic": "Philosophy",
+   "video": {
+    "id": "-a739VjqdSI",
+    "title": "Utilitarianism: Crash Course Philosophy #36",
+    "speaker": "Hank Green",
+    "channel": "CrashCourse",
+    "minutes": 10
+   },
+   "cards": [
+    {
+     "kind": "idea",
+     "title": "Should Batman kill the Joker?",
+     "body": "The Joker keeps escaping and killing, yet Batman refuses on principle. That clash, rules versus results, is the doorway into utilitarianism."
+    },
+    {
+     "kind": "idea",
+     "title": "Judge actions by their outcomes",
+     "body": "Utilitarianism, developed by Jeremy Bentham and John Stuart Mill, says the right act is the one producing the greatest good for the greatest number, with everyone's happiness counting equally."
+    },
+    {
+     "kind": "idea",
+     "title": "Think like an impartial spectator",
+     "body": "Utilitarians ask you to decide as a kind observer with no stake in the result. That means your own pleasure counts no more than a stranger's."
+    },
+    {
+     "kind": "idea",
+     "title": "Jim and the twenty prisoners",
+     "body": "Bernard Williams imagined Jim being told to shoot one prisoner so the other 19 go free. Utilitarianism says shoot; Williams used the case to show it can demand terrible acts."
+    },
+    {
+     "kind": "try",
+     "title": "Run a decision both ways",
+     "body": "Take one choice you face this week. Ask what rule you'd follow, then ask which option does the most good for everyone affected. Notice where the answers differ."
+    }
+   ]
+  },
+  {
+   "topic": "Science",
+   "video": {
+    "id": "QqsLTNkzvaY",
+    "title": "What If You Fall into a Black Hole?",
+    "speaker": "Kurzgesagt team",
+    "channel": "Kurzgesagt – In a Nutshell",
+    "minutes": 11
+   },
+   "cards": [
+    {
+     "kind": "idea",
+     "title": "Where black holes come from",
+     "body": "When a very massive star dies, its core can collapse so far that gravity wins completely. Mass bends space, and here it bends it so much that nothing can climb back out."
+    },
+    {
+     "kind": "stat",
+     "title": "Small but extreme",
+     "body": "A black hole with ten times the Sun's mass would be only about 60 km across, roughly the size of a city."
+    },
+    {
+     "kind": "idea",
+     "title": "Spaghettification",
+     "body": "Near a smaller black hole, gravity at your feet is much stronger than at your head. The difference stretches anything that falls in like a noodle."
+    },
+    {
+     "kind": "idea",
+     "title": "The view from outside",
+     "body": "A distant observer never sees you cross the event horizon. You appear to slow down and fade away, because time runs slower near the black hole."
+    },
+    {
+     "kind": "try",
+     "title": "Explain it to someone",
+     "body": "Tonight, explain to a friend or family member why light can't escape a black hole. Teaching it is the quickest way to find the bit you don't quite get."
+    }
+   ]
+  },
+  {
+   "topic": "Communication",
+   "video": {
+    "id": "3wi_-1G9cXU",
+    "title": "How to Influence People Effectively in Any Situation",
+    "speaker": "The Swedish Investor",
+    "channel": "The Swedish Investor",
+    "minutes": 12,
+    "book": {
+     "title": "How to Win Friends and Influence People",
+     "author": "Dale Carnegie"
+    }
+   },
+   "cards": [
+    {
+     "kind": "idea",
+     "title": "Start with what they want",
+     "body": "Dale Carnegie's core idea: people act for their own reasons. To influence someone, show how your request helps them get something they already care about."
+    },
+    {
+     "kind": "idea",
+     "title": "Skip the argument",
+     "body": "You rarely win anyone over by arguing. Carnegie suggests finding common ground first, then putting your view once the other person is already nodding along."
+    },
+    {
+     "kind": "idea",
+     "title": "Give people a reputation to live up to",
+     "body": "Praise someone for the quality you hope to see more of. People tend to rise to match a good reputation."
+    },
+    {
+     "kind": "idea",
+     "title": "Dramatise your ideas",
+     "body": "Plain facts are easy to ignore. Carnegie recommends making your point vivid with a story, a demonstration or a striking example."
+    },
+    {
+     "kind": "try",
+     "title": "Reframe one request",
+     "body": "Before your next ask at work or home, write one sentence on what the other person gains from saying yes, and lead with it."
+    }
+   ]
+  },
+  {
+   "topic": "Creativity",
+   "video": {
+    "id": "sLaBgT3zE-A",
+    "title": "The Nature of Creativity and The Courage to Create",
+    "speaker": "Academy of Ideas",
+    "channel": "Academy of Ideas",
+    "minutes": 8
+   },
+   "cards": [
+    {
+     "kind": "idea",
+     "title": "Enthusiasm, then resistance",
+     "body": "Creative work usually starts with a rush of excitement that fades into self-doubt. Drawing on Steven Pressfield, the video says creators aren't free of resistance; they push through it."
+    },
+    {
+     "kind": "quote",
+     "title": "The perfect poem",
+     "body": "The poem in the head is always perfect. Resistance begins when you try to convert it into language.",
+     "attribution": "Stanley Kunitz"
+    },
+    {
+     "kind": "idea",
+     "title": "Comfort with chaos",
+     "body": "The video cites psychologist Frank Barron's research: more creative people tended to prefer messy, complex designs over neat symmetrical ones. Tolerating uncertainty is part of the craft."
+    },
+    {
+     "kind": "idea",
+     "title": "Work hard, then rest",
+     "body": "Henri Poincaré found breakthroughs often came during rest after intense effort. Alternating deep work with time off lets the mind keep working in the background."
+    },
+    {
+     "kind": "try",
+     "title": "Do a 25-minute push, then walk",
+     "body": "Pick one creative problem. Work on it flat out for 25 minutes, then go for a walk without your phone and see what surfaces."
+    }
+   ]
+  },
+  {
+   "topic": "History",
+   "video": {
+    "id": "dHreUu2vqX8",
+    "title": "Why Did Rome Fall? | Wondrium Perspectives",
+    "speaker": "Wondrium historians",
+    "channel": "Wondrium",
+    "minutes": 19
+   },
+   "cards": [
+    {
+     "kind": "idea",
+     "title": "A slow decline, not one event",
+     "body": "Four historians trace the pressures that built up long before Rome's fall: political instability, money troubles and growing pressure on the frontiers."
+    },
+    {
+     "kind": "idea",
+     "title": "The shock of 410",
+     "body": "In 410 AD the Visigoths under Alaric sacked Rome itself. It was the first time in about 800 years that a foreign enemy had taken the city, and it shook the Roman world."
+    },
+    {
+     "kind": "idea",
+     "title": "The end in the West",
+     "body": "In 476 the Germanic general Odoacer deposed the last western emperor, Romulus Augustulus. Historians often use that date to mark the end of the Western Roman Empire."
+    },
+    {
+     "kind": "idea",
+     "title": "Half the empire carried on",
+     "body": "The Eastern Roman Empire, run from Constantinople, survived for nearly a thousand more years until the Ottomans took the city in 1453."
+    },
+    {
+     "kind": "try",
+     "title": "Ask what's quietly eroding",
+     "body": "Pick one thing you care about, such as your health, a team or your savings. List one slow pressure on it you've been ignoring, and one step to shore it up."
+    }
+   ]
+  },
+  {
+   "topic": "Money & Investing",
+   "video": {
+    "id": "w_aOERmUWdA",
+    "title": "Does Market Timing Ever Work?",
+    "speaker": "Ben Felix",
+    "channel": "Ben Felix",
+    "minutes": 13
+   },
+   "cards": [
+    {
+     "kind": "idea",
+     "title": "Valuations hint, but weakly",
+     "body": "High market valuations have often come before lower returns. But Felix shows that using only information available at the time, timing strategies built on this have been much less reliable."
+    },
+    {
+     "kind": "idea",
+     "title": "Expensive can stay expensive",
+     "body": "Markets can stay overvalued or undervalued for years. Sell early on a valuation signal and you may miss a long run of gains."
+    },
+    {
+     "kind": "stat",
+     "title": "Missing the best days hurts",
+     "body": "For Canada's S&P/TSX from 1977 to 2018, the yearly return was 9.72%. Missing just the 15 best days cut it to 7.44%."
+    },
+    {
+     "kind": "idea",
+     "title": "Lump sum usually wins",
+     "body": "Felix cites Vanguard research across the US, UK and Australia: investing a lump sum straight away beat drip-feeding it in over 12 months about two-thirds of the time."
+    },
+    {
+     "kind": "try",
+     "title": "Check your cash on the sidelines",
+     "body": "Look at any money you're holding back waiting for the right moment. Write down your plan to invest it and the date you'll do it."
+    }
+   ]
+  },
+  {
+   "topic": "Psychology",
+   "video": {
+    "id": "kkE1lC4CpIE",
+    "title": "Mindset: How You Can Fulfil Your Potential by Carol Dweck ► Growth Mindset Book Summary",
+    "speaker": "OnePercentBetter",
+    "channel": "OnePercentBetter",
+    "minutes": 10,
+    "book": {
+     "title": "Mindset",
+     "author": "Carol S. Dweck"
+    }
+   },
+   "cards": [
+    {
+     "kind": "idea",
+     "title": "Two ways to see ability",
+     "body": "Carol Dweck describes a fixed mindset, where talent and intelligence are set, and a growth mindset, where they can be developed through effort and learning."
+    },
+    {
+     "kind": "idea",
+     "title": "Fixed minds dodge challenges",
+     "body": "If you believe ability is fixed, every failure says something about who you are. So people avoid hard things that might expose a weakness."
+    },
+    {
+     "kind": "idea",
+     "title": "Talent isn't the whole story",
+     "body": "The video points to Michael Jordan as someone whose discipline and hard work, not just natural gifts, made him great."
+    },
+    {
+     "kind": "idea",
+     "title": "Praise the effort, not the label",
+     "body": "Dweck's research suggests praising effort, strategy and choices builds resilience, while calling someone smart can make them afraid to fail."
+    },
+    {
+     "kind": "try",
+     "title": "Add the word 'yet'",
+     "body": "Next time you catch yourself saying 'I'm not good at this', finish the sentence with 'yet', then name one thing you'll practise."
+    }
+   ]
+  },
+  {
+   "topic": "Sleep & Health",
+   "video": {
+    "id": "RTgJSQtvo88",
+    "title": "Essentials: Sleep Toolkit for Optimizing Sleep & Sleep-Wake Timing",
+    "speaker": "Andrew Huberman",
+    "channel": "Huberman Lab",
+    "minutes": 35
+   },
+   "cards": [
+    {
+     "kind": "idea",
+     "title": "Morning light sets the clock",
+     "body": "Getting outdoor light within the first hour of waking helps set your body clock, boosting daytime alertness and making it easier to fall asleep that night. Windows block much of the effect."
+    },
+    {
+     "kind": "stat",
+     "title": "How long to stay outside",
+     "body": "Huberman suggests roughly 5 minutes on a clear morning, about 10 when it's partly cloudy and 20 to 30 on a heavily overcast day."
+    },
+    {
+     "kind": "idea",
+     "title": "Watch the afternoon caffeine",
+     "body": "Caffeine late in the day can disrupt the structure of your sleep even when you feel you slept fine. Huberman suggests keeping it light after mid-afternoon."
+    },
+    {
+     "kind": "idea",
+     "title": "Dim the evening",
+     "body": "After sunset, use as little bright light as you need, especially overhead lights. Bright light at night suppresses melatonin and pushes your clock later."
+    },
+    {
+     "kind": "try",
+     "title": "Take your coffee outside",
+     "body": "Tomorrow morning, drink your first cuppa outdoors and spend at least 10 minutes in daylight without sunglasses."
+    }
+   ]
+  }
+ ]
+}

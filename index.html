@@ -121,6 +121,8 @@ main { flex: 1; min-height: 0; position: relative; }
 
 .cover h2 { font-size: clamp(1.7rem, 6.5vw, 2.4rem); }
 .cover .who { font-size: .95rem; color: var(--muted); }
+.cover .booklink { color: var(--c); font-weight: 500; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+.support a { color: var(--ink); font-weight: 600; }
 .cover .topicbig { font-family: var(--f-mono); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--c); }
 .watch { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; text-decoration: none; background: var(--ink); color: var(--surface); padding: 10px 14px; border-radius: 10px; font-weight: 500; font-size: .9rem; }
 .watch svg { width: 16px; height: 16px; }
@@ -347,6 +349,18 @@ main { flex: 1; min-height: 0; position: relative; }
 <script>
 (function () {
   "use strict";
+  // ---------- earning settings (leave empty to switch off) ----------
+  // Amazon Associates Australia tracking tag, e.g. "smartscroll-22". Empty: book links are plain Amazon searches.
+  const AMAZON_AU_TAG = "";
+  // Ko-fi page address, e.g. "https://ko-fi.com/smartscroller". Empty: the tip link is hidden.
+  const KOFI_URL = "https://ko-fi.com/smartscroller";
+  function bookUrl(b) {
+    if (!b || !b.title) return null;
+    const q = [b.title, b.author].filter(Boolean).join(" ");
+    const tag = /^[A-Za-z0-9-]{3,40}$/.test(AMAZON_AU_TAG) ? AMAZON_AU_TAG : "";
+    return "https://www.amazon.com.au/s?k=" + encodeURIComponent(q) + "&i=stripbooks" + (tag ? "&tag=" + encodeURIComponent(tag) : "");
+  }
+  function kofiUrl() { return /^https:\/\/ko-fi\.com\/[A-Za-z0-9_]{2,60}\/?$/.test(KOFI_URL) ? KOFI_URL : null; }
   const DEFAULT_POOL = ["Productivity","Habits","Happiness","Sleep & Health","Leadership","Philosophy","Communication","Relationships","Fear & Resilience","Creativity","Psychology","Money & Investing","Learning","Stoicism","Focus & Attention","Decision-making","Entrepreneurship","Nutrition","Fitness","Mindfulness","Science","History","Career","Writing"];
   const KIND_LABEL = { idea: "Key idea", quote: "Quote", stat: "Evidence", try: "Takeaway" };
   const ICON = {
@@ -1045,7 +1059,8 @@ main { flex: 1; min-height: 0; position: relative; }
           h("h2", null, isVideo ? (v.title || "Untitled video") : (src.title || v.title || t.topic)),
           isVideo ? h("div", { class: "who" }, [v.speaker, v.channel].filter(Boolean).join(" · ") + (v.minutes ? " · " + v.minutes + " min" : ""))
                   : (src.author || src.site ? h("div", { class: "who" }, [src.author, src.site].filter(Boolean).join(" · ")) : null),
-          v.book && v.book.title ? h("div", { class: "who" }, "Summary of " + v.book.title + (v.book.author ? " by " + v.book.author : "")) : null,
+          v.book && v.book.title ? h("div", { class: "who" }, "Summary of " + v.book.title + (v.book.author ? " by " + v.book.author : "") + " \u00b7 ",
+            h("a", { class: "booklink", href: bookUrl(v.book), target: "_blank", rel: AMAZON_AU_TAG ? "noopener sponsored" : "noopener", "aria-label": "Get the book " + v.book.title + " on Amazon" }, "Get the book")) : null,
           isVideo && S.embed ? h("button", { class: "watch", onclick: () => openPlayer(t) }, h("span", { html: ICON.play }), watchLabel(v.id)) :
           url ? h("a", { class: "watch", href: url, target: "_blank", rel: "noopener" }, h("span", { html: ICON.play }), isVideo ? "Watch on YouTube" : "Open the source") : null,
           isVideo && S.watch[v.id] && S.watch[v.id].pct ? h("div", { class: "vprog", "aria-label": "Watched " + S.watch[v.id].pct + "%" }, h("i", { style: "width:" + Math.min(100, S.watch[v.id].pct) + "%" })) : null,
@@ -1579,7 +1594,20 @@ main { flex: 1; min-height: 0; position: relative; }
   // ---------- profile and sign in ----------
   let authMode = "in", authErr = "";
   function renderProfile() {
-    const root = $("profile"); if (!root) return; root.replaceChildren();
+    const root = $("profile"); if (!root) return;
+    renderProfileMain(root);
+    const sup = supportBlock(); if (sup) root.append(sup);
+  }
+  function supportBlock() {
+    const k = kofiUrl(), tag = !!AMAZON_AU_TAG;
+    if (!k && !tag) return null;
+    return h("div", { class: "acct support" },
+      k ? h("p", { style: "margin:0;font-weight:600" }, "Support SmartScroller") : null,
+      k ? h("p", { style: "margin:0" }, "SmartScroller is free and has no ads. If it helps you, you can ", h("a", { href: k, target: "_blank", rel: "noopener" }, "buy us a coffee on Ko-fi"), ".") : null,
+      tag ? h("p", { class: "legend" }, "\u201cGet the book\u201d links go to Amazon. As an Amazon Associate SmartScroller earns from qualifying purchases, at no extra cost to you.") : null);
+  }
+  function renderProfileMain(root) {
+    root.replaceChildren();
     root.append(h("h1", null, "Profile"));
     const A = S.account;
     // progress works without an account

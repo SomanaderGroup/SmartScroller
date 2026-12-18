@@ -279,6 +279,17 @@ main { flex: 1; min-height: 0; position: relative; }
 .recap .nums span { font-size: .7rem; opacity: .85; }
 .recap p { margin: 0; font-size: .85rem; line-height: 1.45; font-family: var(--f-read); }
 .recap .legend { color: rgba(255,255,255,.85); }
+.fb textarea { font: inherit; font-size: 1rem; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); resize: vertical; font-family: var(--f-read); min-height: 96px; }
+.fb label { display: flex; flex-direction: column; gap: 4px; font-size: .82rem; color: var(--muted); }
+.fb input { font: inherit; font-size: 1rem; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.fb .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.fb .err { color: hsl(0 65% 50%); font-size: .85rem; margin: 0; }
+.fb .ask { margin: 4px 0 0; font-weight: 600; }
+.wnlist { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-family: var(--f-read); font-size: .92rem; line-height: 1.45; }
+.thumbs { display: flex; gap: 8px; }
+.thumbs .btn { flex: 1; justify-content: center; padding: 10px; font-size: .9rem; }
+.thumbs .btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.thumbs svg { width: 18px; height: 18px; }
 .journal textarea { font: inherit; font-size: 1rem; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); resize: vertical; font-family: var(--f-read); }
 .pastj summary { cursor: pointer; font-size: .85rem; font-weight: 500; padding: 6px 0; }
 .jentry { border-top: 1px solid var(--line); padding: 10px 0; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
@@ -378,7 +389,14 @@ main { flex: 1; min-height: 0; position: relative; }
   "use strict";
   // ---------- earning settings (leave empty to switch off) ----------
   // Amazon Associates Australia tracking tag, e.g. "smartscroll-22". Empty: book links are plain Amazon searches.
-  const APP_RELEASE = "17 Dec 2026";
+  const APP_RELEASE = "18 Dec 2026";
+  // "What's new": shown once to people who already use the app, the first time they open this release.
+  // Update APP_RELEASE and these lines with each release. Leave the list empty for a release with nothing to announce.
+  const WHATS_NEW = [
+    "Send feedback from your Profile. Tell us about ideas, problems or anything you'd change. Only the SmartScroller team reads it.",
+    "A short note like this one after each update, so you can tell us what you think with a thumbs up or down.",
+    "Safer shared phones. When someone else signs in on your phone, they never see your name, photo or journal."
+  ];
   const AMAZON_AU_TAG = "smartscroller-22";
   // Ko-fi page address, e.g. "https://ko-fi.com/smartscroller". Empty: the tip link is hidden.
   const KOFI_URL = "https://ko-fi.com/smartscroller";
@@ -392,6 +410,8 @@ main { flex: 1; min-height: 0; position: relative; }
   const DEFAULT_POOL = ["Productivity","Habits","Happiness","Sleep & Health","Leadership","Philosophy","Communication","Relationships","Fear & Resilience","Creativity","Psychology","Money & Investing","Learning","Stoicism","Focus & Attention","Decision-making","Entrepreneurship","Nutrition","Fitness","Mindfulness","Science","History","Career","Writing"];
   const KIND_LABEL = { idea: "Key idea", quote: "Quote", stat: "Evidence", try: "Takeaway" };
   const ICON = {
+    thumbup: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M5 7v7H2.5V7H5zM5 7l2.6-5a1.6 1.6 0 0 1 1.9 1.8L9 6.5h3.6a1.5 1.5 0 0 1 1.5 1.8l-1 4.6a1.5 1.5 0 0 1-1.5 1.1H5"/></svg>',
+    thumbdown: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M11 9V2h2.5v7H11zM11 9l-2.6 5a1.6 1.6 0 0 1-1.9-1.8L7 9.5H3.4a1.5 1.5 0 0 1-1.5-1.8l1-4.6A1.5 1.5 0 0 1 4.4 2H11"/></svg>',
     bookmark: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 2h8v12l-4-3-4 3z"/></svg>',
     bookmarkOn: '<svg viewBox="0 0 16 16" fill="currentColor" stroke="currentColor" stroke-width="1.8"><path d="M4 2h8v12l-4-3-4 3z"/></svg>',
     play: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9-5.5z"/></svg>',
@@ -1715,6 +1735,8 @@ main { flex: 1; min-height: 0; position: relative; }
         link(SITE + "/smartscroller/story/", "Our story", "Why SmartScroller was made"),
         link(PRIVACY_URL, "Privacy policy", "What we collect and why"),
         link(SITE + "/smartscroller/security/", "Security", "How we protect your account and test the app"),
+        h("a", { href: "#", onclick: (e) => { e.preventDefault(); openFeedback(); } }, h("span", null, "Send feedback", h("small", null, "Ideas, problems or anything you'd change")), h("i", { html: CHEVRON_SVG, "aria-hidden": "true", style: "display:grid" })),
+        WHATS_NEW.length ? h("a", { href: "#", onclick: (e) => { e.preventDefault(); openWhatsNew(); } }, h("span", null, "What's new", h("small", null, "Changes in release " + APP_RELEASE)), h("i", { html: CHEVRON_SVG, "aria-hidden": "true", style: "display:grid" })) : null,
         link("mailto:support@somanadergroup.com", "Contact support", "support@somanadergroup.com"),
         link(SITE + "/", "Somanader Group", "The family publisher behind SmartScroller")),
       h("p", { class: "legend", style: "text-align:center" }, "SmartScroller release " + APP_RELEASE + " \u00b7 \u00a9 " + new Date().getFullYear() + " Somanader Group"));
@@ -1725,7 +1747,104 @@ main { flex: 1; min-height: 0; position: relative; }
   function renderProfile() {
     const root = $("profile"); if (!root) return;
     renderProfileMain(root);
+    root.append(feedbackBlock());
     const sup = supportBlock(); if (sup) root.append(sup);
+  }
+  // ---------- feedback and "What's new" (saved privately; only the SmartScroller team can read it) ----------
+  const FB_DRAFT = "tenfold.feedback.draft", WN_SEEN = "tenfold.whatsnew", WN_RATED = "tenfold.whatsnew.rated";
+  const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+  function sendFeedback(row) {
+    return S.account && S.account.sendFeedback ? S.account.sendFeedback(row) : Promise.resolve({ error: "Couldn't send just now. Email support@somanadergroup.com instead." });
+  }
+  function feedbackBlock() {
+    return h("div", { class: "acct support" },
+      h("p", { style: "margin:0;font-weight:600" }, "Got an idea or a problem?"),
+      h("p", { style: "margin:0" }, "Tell us what's working, what isn't and what you'd like next. Only the SmartScroller team reads it."),
+      h("div", { class: "row" },
+        h("button", { class: "btn primary", type: "button", onclick: () => openFeedback() }, "Send feedback"),
+        WHATS_NEW.length ? h("button", { class: "btn", type: "button", onclick: () => openWhatsNew() }, "What's new") : null));
+  }
+  function openFeedback() {
+    document.querySelectorAll(".scrim").forEach(x => x.remove());
+    const signedIn = !!(S.account && S.account.user);
+    let topic = "idea";
+    const close = () => scrim.remove();
+    const segBtns = [["idea", "An idea"], ["problem", "A problem"], ["other", "Something else"]].map(([k, l]) =>
+      h("button", { type: "button", "data-k": k, "aria-pressed": k === topic ? "true" : "false", onclick: () => { topic = k; segBtns.forEach(b => b.setAttribute("aria-pressed", b.dataset.k === topic ? "true" : "false")); } }, l));
+    const ta = h("textarea", { maxlength: "2000", rows: "5", placeholder: "What would make SmartScroller better for you?", "aria-label": "Your feedback", oninput: () => store(FB_DRAFT, ta.value) });
+    ta.value = store(FB_DRAFT) || "";
+    const email = signedIn ? null : h("input", { type: "email", autocomplete: "email", maxlength: "200", placeholder: "you@example.com" });
+    const err = h("p", { class: "err", role: "alert", hidden: true });
+    const fail = (m, el) => { err.textContent = m; err.hidden = false; if (el) el.focus(); };
+    const send = h("button", { class: "btn primary", type: "submit" }, "Send");
+    const sheet = h("form", { class: "sheet fb", role: "dialog", "aria-modal": "true", "aria-label": "Send feedback", novalidate: true, onsubmit: async (e) => {
+        e.preventDefault();
+        const msg = ta.value.trim(), em = email ? email.value.trim() : "";
+        if (!msg) return fail("Write a few words first.", ta);
+        if (em && !EMAIL_RE.test(em)) return fail("That email doesn't look right. Leave it blank if you don't need a reply.", email);
+        err.hidden = true; send.disabled = true; send.textContent = "Sending\u2026";
+        const r = await sendFeedback({ kind: "general", topic, release: APP_RELEASE, message: msg, contact: em || null });
+        send.disabled = false; send.textContent = "Send";
+        if (r.error) return fail(r.error);
+        store(FB_DRAFT, null); close(); toast("Thanks! Your feedback was sent.");
+      } },
+      h("h3", null, "Send feedback"),
+      h("p", { class: "sub" }, "Tell us what's working, what isn't, or what you'd like next. Only the SmartScroller team reads it."),
+      h("label", null, "What's it about?"), h("div", { class: "seg", role: "group", "aria-label": "What's it about?" }, segBtns),
+      ta,
+      email ? h("label", null, "Your email (optional, only if you'd like a reply)", email) : null,
+      err,
+      h("div", { class: "row" }, send, h("button", { class: "btn", type: "button", onclick: close }, "Cancel")),
+      h("p", { class: "legend" }, signedIn ? "We save your note with your account and the app version, so we can follow up if needed. " : "We save your note and the app version, plus your email if you add one. ",
+        h("a", { href: PRIVACY_URL, target: "_blank", rel: "noopener" }, "How we handle your data"), "."));
+    const scrim = h("div", { class: "scrim", onclick: (e) => { if (e.target === scrim) close(); } }, sheet);
+    scrim.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+    document.body.append(scrim); ta.focus();
+  }
+  function openWhatsNew() {
+    if (!WHATS_NEW.length) return;
+    document.querySelectorAll(".scrim").forEach(x => x.remove());
+    store(WN_SEEN, APP_RELEASE);
+    const rated = store(WN_RATED) === APP_RELEASE;
+    let rating = 0, sent = rated;
+    const send1 = (row) => sendFeedback({ kind: "release", release: APP_RELEASE, ...row }).then(r => { if (!r.error) store(WN_RATED, APP_RELEASE); return r; });
+    // a thumb on its own still counts if they close the note without pressing Send
+    const close = () => { scrim.remove(); if (rating && !sent) { sent = true; send1({ rating }); } };
+    const ta = h("textarea", { maxlength: "2000", rows: "3", placeholder: "Anything to add? (optional)", "aria-label": "Anything to add about this update", hidden: true });
+    const err = h("p", { class: "err", role: "alert", hidden: true });
+    const send = h("button", { class: "btn primary", type: "submit", disabled: true }, "Send");
+    const thumb = (v, icon, label) => h("button", { class: "btn", type: "button", "aria-pressed": "false", "data-v": String(v), onclick: (e) => {
+        rating = v; thumbs.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === String(v) ? "true" : "false"));
+        ta.hidden = false; send.disabled = false; err.hidden = true;
+      } }, h("span", { html: ICON[icon], "aria-hidden": "true", style: "display:grid" }), label);
+    const thumbs = h("div", { class: "thumbs", role: "group", "aria-label": "What do you think of these changes?" }, thumb(1, "thumbup", "I like it"), thumb(-1, "thumbdown", "Not for me"));
+    const sheet = h("form", { class: "sheet fb", role: "dialog", "aria-modal": "true", "aria-label": "What's new in SmartScroller", onsubmit: async (e) => {
+        e.preventDefault(); if (!rating) return;
+        send.disabled = true; send.textContent = "Sending\u2026"; err.hidden = true;
+        const r = await send1({ rating, message: ta.value.trim() || null });
+        send.disabled = false; send.textContent = "Send";
+        if (r.error) { err.textContent = r.error; err.hidden = false; return; }
+        sent = true; close(); toast("Thanks for telling us what you think.");
+      } },
+      h("h3", null, "What's new in SmartScroller"),
+      h("p", { class: "sub" }, "Release " + APP_RELEASE),
+      h("ul", { class: "wnlist" }, WHATS_NEW.map(t => h("li", null, t))),
+      rated ? h("p", { class: "legend" }, "Thanks for rating this update. You can still ", h("button", { class: "linkbtn", type: "button", onclick: () => openFeedback() }, "send other feedback"), ".") : [
+        h("p", { class: "ask" }, "What do you think of these changes?"), thumbs, ta, err],
+      h("div", { class: "row" }, rated ? null : send, h("button", { class: "btn", type: "button", onclick: close }, rated ? "Close" : "Not now")));
+    const scrim = h("div", { class: "scrim", onclick: (e) => { if (e.target === scrim) close(); } }, sheet);
+    scrim.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+    document.body.append(scrim);
+    (thumbs.querySelector("button") || sheet.querySelector(".btn")).focus();
+  }
+  // show the note once per release, to people who were already using the app, when nothing else is open
+  function maybeWhatsNew(tries) {
+    tries = tries || 0;
+    if (!WHATS_NEW.length || store(WN_SEEN) === APP_RELEASE) return;
+    const returning = store(WN_SEEN) != null || S.seen.size > 0 || !!(S.account && S.account.user);
+    if (!returning) { store(WN_SEEN, APP_RELEASE); return; }   // brand new: they'll see the next one
+    if (document.querySelector(".scrim, .player") || document.visibilityState === "hidden") { if (tries < 40) setTimeout(() => maybeWhatsNew(tries + 1), 15000); return; }
+    openWhatsNew();
   }
   function supportBlock() {
     const k = kofiUrl(), tag = !!AMAZON_AU_TAG;
@@ -1766,7 +1885,7 @@ main { flex: 1; min-height: 0; position: relative; }
       root.append(h("div", { class: "acct", role: "alertdialog", "aria-label": "Confirm sign-in" },
         h("p", { style: "margin:0;font-weight:600" }, "Sign in as " + pd.email + "?"),
         h("p", { style: "margin:0" }, pd.was ? "You're signed in as " + pd.was + ". Continuing switches this phone to the other account." : "A sign-in link opened the app. Continue only if this is your own account, for example after confirming your email."),
-        h("p", { class: "legend" }, "Your stashes, journal and progress on this phone will be synced to that account."),
+        pd.was ? h("p", { class: "legend" }, "Your stashes, journal and progress stay safe in " + pd.was + "'s account.") : null,
         h("div", { class: "row" }, h("button", { class: "btn primary", type: "button", onclick: () => A.acceptPending(true) }, "Yes, that's me"), h("button", { class: "btn", type: "button", onclick: () => A.acceptPending(false) }, "No, cancel"))));
       return;
     }
@@ -2086,6 +2205,7 @@ main { flex: 1; min-height: 0; position: relative; }
     }
     function keep(j) {
       sess = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + (j.expires_in || 3600) * 1000, user: { id: j.user.id, email: j.user.email } };
+      if (!A.user || A.user.id !== sess.user.id) A.profile = null;   // a different account: never show the last one's name, goal or photo
       store("tenfold.app.auth", sess); A.user = sess.user;
     }
     async function token() {
@@ -2102,6 +2222,23 @@ main { flex: 1; min-height: 0; position: relative; }
       if (!r.ok) { let j = null; try { j = await r.json(); } catch (e) {} const err = new Error((j && (j.message || j.hint)) || ("HTTP " + r.status)); err.status = r.status; err.code = j && j.code; throw err; }
       return r.status === 204 ? null : r.json().catch(() => null);
     }
+    // feedback: add-only table; signed-in notes carry the account, signed-out ones go as a visitor
+    A.sendFeedback = async (row) => {
+      const body = { source: "app" };
+      for (const k of ["kind", "topic", "release", "rating", "message", "contact"]) if (row[k] != null && row[k] !== "") body[k] = row[k];
+      if (A.user) delete body.contact;
+      try {
+        const t = A.user ? await token().catch(() => null) : null;
+        const r = await fetch(SB_URL + "/rest/v1/feedback", { method: "POST", headers: { apikey: SB_KEY, ...(t ? { Authorization: "Bearer " + t } : {}), "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify(body) });
+        if (r.ok) return {};
+        let j = null; try { j = await r.json(); } catch (e) {}
+        const m = String(j && (j.message || j.hint) || "");
+        if (/FEEDBACK_LIMIT/.test(m)) return { error: "Thanks for all the feedback today! You've reached the daily limit, so try again tomorrow." };
+        if (/FEEDBACK_FULL/.test(m)) return { error: "Our feedback box is full right now. Email support@somanadergroup.com instead." };
+        if (r.status === 404 || /PGRST205|does not exist/.test(m + (j && j.code || ""))) return { error: "Feedback isn't switched on yet. Email support@somanadergroup.com instead." };
+        return { error: "Couldn't send just now. Try again in a minute." };
+      } catch (e) { return { error: "Couldn't reach the server. Check your connection, then try again. Your note is kept." }; }
+    };
     // sign-up cap and waitlist (enforced in the database; this just explains it nicely)
     A.cap = null;   // {used, cap, full}
     const FULL_RE = /SMARTSCROLLER_FULL|Database error saving new user|is full/i;
@@ -2189,15 +2326,17 @@ main { flex: 1; min-height: 0; position: relative; }
     A.changed = () => { if (!A.user || pulling) return; clearTimeout(pushTimer); pushTimer = setTimeout(push, 2500); };
     async function pull() {
       if (!A.user) return;
+      const me = A.user.id;
       pulling = true;
       try {
         await claim();
         if (!owned()) { pulling = false; return; }
-        const [st, pr] = await Promise.all([rest("user_state?select=*&user_id=eq." + A.user.id), rest("profiles?select=*&id=eq." + A.user.id)]);
+        const [st, pr] = await Promise.all([rest("user_state?select=*&user_id=eq." + me), rest("profiles?select=*&id=eq." + me)]);
+        if (!A.user || A.user.id !== me || !owned()) { pulling = false; return; }   // signed out or switched while this was loading: drop it
         A.profile = pr && pr[0] || A.profile;
         if (A.profile && "avatar" in A.profile && !A.profile.avatar) {   // photos just switched on: send up one saved on this phone
           const l = store(AVATAR_KEY);
-          if (l && l.uid === A.user.id && okAvatar(l.src)) rest("profiles?id=eq." + A.user.id, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ avatar: l.src }) }).then(() => { A.profile.avatar = l.src; paintAvatar(); }).catch(() => {});
+          if (l && l.uid === A.user.id && okAvatar(l.src)) rest("profiles?id=eq." + A.user.id, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ avatar: l.src }) }).then(() => { if (A.user && A.user.id === me && A.profile) { A.profile.avatar = l.src; paintAvatar(); } }).catch(() => {});
         }
         paintAvatar();
         const remote = st && st[0];
@@ -2233,7 +2372,10 @@ main { flex: 1; min-height: 0; position: relative; }
       const p = A.pending; A.pending = null;
       if (!p) return;
       if (!yes) { toast("Cancelled. Nothing was changed."); renderProfile(); return; }
-      if (A.user) { clearTimeout(pushTimer); await push(); }
+      if (A.user) {
+        clearTimeout(pushTimer);
+        if (owned() && !(await push())) { A.pending = p; toast("Your latest changes haven't synced yet, so you're still signed in as " + A.user.email + ". Check your connection and try again."); renderProfile(); return; }
+      }
       keep(p.j); toast("Signed in. Your progress is syncing."); renderProfile(); await pull();
     };
     // delete the account and everything stored with it (the database removes the profile and synced progress too)
@@ -2282,6 +2424,7 @@ main { flex: 1; min-height: 0; position: relative; }
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && A.user) pull(); else if (A.user) { clearTimeout(pushTimer); push(); } });
   })();
   load();
+  setTimeout(maybeWhatsNew, 4000);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") load(); });
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 })();

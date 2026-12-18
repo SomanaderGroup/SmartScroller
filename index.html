@@ -1838,12 +1838,12 @@ main { flex: 1; min-height: 0; position: relative; }
     (thumbs.querySelector("button") || sheet.querySelector(".btn")).focus();
   }
   // show the note once per release, to people who were already using the app, when nothing else is open
-  function maybeWhatsNew(tries) {
+  // usedBefore is read from the phone before this visit's first card counts as seen
+  function maybeWhatsNew(usedBefore, tries) {
     tries = tries || 0;
     if (!WHATS_NEW.length || store(WN_SEEN) === APP_RELEASE) return;
-    const returning = store(WN_SEEN) != null || S.seen.size > 0 || !!(S.account && S.account.user);
-    if (!returning) { store(WN_SEEN, APP_RELEASE); return; }   // brand new: they'll see the next one
-    if (document.querySelector(".scrim, .player") || document.visibilityState === "hidden") { if (tries < 40) setTimeout(() => maybeWhatsNew(tries + 1), 15000); return; }
+    if (!usedBefore) { store(WN_SEEN, APP_RELEASE); return; }   // brand new: they'll see the next one
+    if (document.querySelector(".scrim, .player") || document.visibilityState === "hidden") { if (tries < 40) setTimeout(() => maybeWhatsNew(usedBefore, tries + 1), 15000); return; }
     openWhatsNew();
   }
   function supportBlock() {
@@ -2423,8 +2423,9 @@ main { flex: 1; min-height: 0; position: relative; }
     } else if (A.user) pull();
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && A.user) pull(); else if (A.user) { clearTimeout(pushTimer); push(); } });
   })();
+  const usedBefore = store(WN_SEEN) != null || (store("tenfold.seen") || []).length > 0 || !!store("tenfold.app.auth");
   load();
-  setTimeout(maybeWhatsNew, 4000);
+  setTimeout(() => maybeWhatsNew(usedBefore), 4000);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") load(); });
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 })();
